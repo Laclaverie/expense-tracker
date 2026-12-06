@@ -13,6 +13,11 @@ older months), with the same format ids and account refs, so both land in the sa
 Rules: `csvAccountRules`, `csvCardRules` (descriptions; the CSV has no codes). Anything outside this layout is
 refused (a loan column with a value, two folios, both or no amounts).
 
+The export follows the browser's language. In English the account codes are `PCA` (= `EOP`) and `TS01` (=
+`ET01`), mapped to the French refs, and every description has its English twin in `csvAccountRules` (French
+`Paie /` = `Payroll /`, `Virement Interac a /` = `Interac e-Transfer to /`…; the French CSV has no accents). The
+card export is the same in both languages. A line no rule knows makes the app refuse the file.
+
 ## Statement PDFs
 
 Parses Desjardins statement PDFs and checks each one against its own figures:

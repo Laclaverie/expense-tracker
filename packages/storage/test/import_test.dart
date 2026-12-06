@@ -175,6 +175,27 @@ void main() {
     expect(await db.select(db.statements).get(), isEmpty);
   });
 
+  test('statement with lines no rule knows writes nothing', () async {
+    final s = load('desjardins-card-2026-09.synthetic.json');
+    const warning = 'unknown code (no code) Xxxxxxx / (1 line): counted as expense / refund';
+    final unknown = ImportedStatement(
+      institution: s.institution,
+      format: s.format,
+      periodStart: s.periodStart,
+      periodEnd: s.periodEnd,
+      accounts: s.accounts,
+      lines: s.lines,
+      failedChecks: const [],
+      checkCount: s.checkCount,
+      warnings: const [warning],
+    );
+    final r = await importer.importStatement(unknown, fileHash: 'x', fileName: 'x');
+    expect(r.status, ImportStatus.unknownLines);
+    expect(r.failedChecks, [warning]);
+    expect(await count(), 0);
+    expect(await db.select(db.statements).get(), isEmpty);
+  });
+
   test('categorizing a merchant once applies to its other lines and future imports', () async {
     await import('desjardins-card-2026-09.synthetic.json');
     final tim = await (db.select(db.transactions)..where((t) => t.description.like('IGA %'))).get();

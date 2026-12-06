@@ -65,11 +65,17 @@ int _cents(List<String> r, int column, int line) {
   return parseCsvCents(v) ?? (throw FormatException('Desjardins CSV line $line: amount expected in column $column'));
 }
 
-/// `ET01` -> `ET 1`: the account refs the PDF account statement uses, so both
-/// sources land in the same accounts.
+/// Account codes of an export downloaded in English (AccèsD follows the
+/// browser's language): the French codes the PDF statements print.
+const _englishCodes = {'PCA': 'EOP', 'TS': 'ET'};
+
+/// `ET01` -> `ET 1`, `PCA` -> `EOP`, `TS01` -> `ET 1`: the account refs the
+/// PDF account statement uses, so both sources (and both export languages)
+/// land in the same accounts.
 String accountRef(String code) {
   final m = RegExp(r'^([A-Z]+)0*(\d+)$').firstMatch(code);
-  return m == null ? code : '${m[1]} ${m[2]}';
+  if (m == null) return _englishCodes[code] ?? code;
+  return '${_englishCodes[m[1]] ?? m[1]} ${m[2]}';
 }
 
 AccountType _accountType(String ref) => switch (ref) {
@@ -111,70 +117,83 @@ String _maskedType(String description) {
 
 /// Account export lines by description (the CSV has no transaction codes; the
 /// PDF codes they stand for in comments). First matching row wins.
-const csvAccountRules = [
+///
+/// AccèsD writes the export in the browser's language: each French wording
+/// has its English twin (paired line by line on two exports of the same
+/// period, December 2026). The card export is the same in both languages.
+final csvAccountRules = [
   // Between own accounts (VIW, VIM, VIR), account opening (OUV).
   LineRule(startsWith: 'Virement - AccesD', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'),
+  LineRule(startsWith: 'Transfer - AccesD', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'),
   LineRule(startsWith: 'Ouverture de compte', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'),
+  LineRule(startsWith: 'Opening of account', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'),
   // Bill payments (PWW): the card's own payment is a transfer.
-  LineRule(
-    startsWith: 'Paiement facture',
-    contains: 'Mastercard',
-    kind: TransactionKind.transfer,
-    hint: 'excluded.card_payment',
-  ),
-  LineRule(
-    startsWith: 'Paiement facture',
-    contains: 'Odyssée',
-    kind: TransactionKind.transfer,
-    hint: 'excluded.card_payment',
-  ),
-  LineRule(startsWith: 'Paiement facture', kind: TransactionKind.expense),
+  for (final start in ['Paiement facture', 'Bill payment']) ...[
+    LineRule(startsWith: start, contains: 'Mastercard', kind: TransactionKind.transfer, hint: 'excluded.card_payment'),
+    LineRule(startsWith: start, contains: 'Odyssée', kind: TransactionKind.transfer, hint: 'excluded.card_payment'),
+    LineRule(startsWith: start, kind: TransactionKind.expense),
+  ],
   // ATM withdrawals (IRGA, RGA, RGP): the cash wallet is credited.
   LineRule(startsWith: 'Retrait', kind: TransactionKind.transfer, hint: 'excluded.cash_withdrawal'),
+  LineRule(startsWith: 'Withdrawal', kind: TransactionKind.transfer, hint: 'excluded.cash_withdrawal'),
   LineRule(startsWith: 'Remboursement des frais', kind: TransactionKind.refund, hint: 'finance.bank_fees'),
+  LineRule(startsWith: 'Reimbursement of fees', kind: TransactionKind.refund, hint: 'finance.bank_fees'),
+  // Fees: "Frais fixes d'utilisation", "Frais effet retourné", "Frais au GA Interac/…".
   LineRule(startsWith: 'Frais', kind: TransactionKind.fee, hint: 'finance.bank_fees'),
+  LineRule(startsWith: 'Fixed service charges', kind: TransactionKind.fee, hint: 'finance.bank_fees'),
+  LineRule(startsWith: 'Returned item charges', kind: TransactionKind.fee, hint: 'finance.bank_fees'),
+  LineRule(startsWith: 'Interac/', kind: TransactionKind.fee, hint: 'finance.bank_fees'),
   LineRule(startsWith: 'Interet', kind: TransactionKind.interest, hint: 'income.interest'),
-  LineRule(startsWith: 'Paie /', direction: Direction.moneyIn, kind: TransactionKind.income, hint: 'income.salary'),
+  LineRule(startsWith: 'Interest', kind: TransactionKind.interest, hint: 'income.interest'),
+  for (final start in ['Paie /', 'Payroll /'])
+    LineRule(startsWith: start, direction: Direction.moneyIn, kind: TransactionKind.income, hint: 'income.salary'),
   LineRule(startsWith: 'Remboursement d', contains: 'impot', kind: TransactionKind.income, hint: 'income.tax_refund'),
+  LineRule(startsWith: 'Tax refund', kind: TransactionKind.income, hint: 'income.tax_refund'),
+  LineRule(startsWith: 'Tax Refund', kind: TransactionKind.income, hint: 'income.tax_refund'),
   LineRule(startsWith: 'Virement manuel', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'), // VIM
+  LineRule(startsWith: 'Manual transfer', kind: TransactionKind.transfer, hint: 'excluded.internal_transfer'),
   LineRule(startsWith: 'Ristourne', kind: TransactionKind.income, hint: 'income.other'), // RIS
+  LineRule(startsWith: 'Member Dividend', kind: TransactionKind.income, hint: 'income.other'),
   LineRule(startsWith: 'Boni', kind: TransactionKind.interest, hint: 'income.interest'), // BNI
-  // Interac between people (VMW): "Virement Interac à / de", "Virement envoyé à".
+  LineRule(startsWith: 'Dividend', kind: TransactionKind.interest, hint: 'income.interest'),
+  // Pre-authorized debits: insurance premiums (refund when money comes back).
+  for (final start in ['Assurance', 'Insurance', 'Dental insurance']) ...[
+    LineRule(startsWith: start, direction: Direction.moneyOut, kind: TransactionKind.expense),
+    LineRule(startsWith: start, direction: Direction.moneyIn, kind: TransactionKind.refund),
+  ],
+  // A debit the account couldn't cover ("Fonds manquants - Faites un dépôt").
+  for (final start in ['Fonds manquants', 'Insufficient funds']) ...[
+    LineRule(startsWith: start, direction: Direction.moneyOut, kind: TransactionKind.expense),
+    LineRule(startsWith: start, direction: Direction.moneyIn, kind: TransactionKind.refund),
+  ],
+  // Interac between people (VMW): "Virement Interac à / de", "Virement envoyé à";
+  // English "Interac e-Transfer to / from", "Money transfer sent to".
   LineRule(startsWith: 'Annulation', contains: 'Interac', kind: TransactionKind.refund, isPerson: true),
-  LineRule(
-    startsWith: 'Virement envoyé',
-    contains: '/Loyer',
-    direction: Direction.moneyOut,
-    kind: TransactionKind.expense,
-    hint: 'housing.rent',
-    isPerson: true,
-  ),
-  LineRule(
-    startsWith: 'Virement envoyé',
-    direction: Direction.moneyOut,
-    kind: TransactionKind.expense,
-    hint: 'people.sent',
-    isPerson: true,
-  ),
-  LineRule(
-    startsWith: 'Virement Interac',
-    contains: '/Loyer',
-    direction: Direction.moneyOut,
-    kind: TransactionKind.expense,
-    hint: 'housing.rent',
-    isPerson: true,
-  ),
-  LineRule(
-    startsWith: 'Virement Interac',
-    direction: Direction.moneyOut,
-    kind: TransactionKind.expense,
-    hint: 'people.sent',
-    isPerson: true,
-  ),
-  LineRule(startsWith: 'Virement Interac', kind: TransactionKind.income, hint: 'income.reimbursements', isPerson: true),
+  LineRule(startsWith: 'Cancellation', contains: 'Interac', kind: TransactionKind.refund, isPerson: true),
+  for (final start in ['Virement envoyé', 'Money transfer sent', 'Virement Interac', 'Interac e-Transfer']) ...[
+    LineRule(
+      startsWith: start,
+      contains: '/Loyer',
+      direction: Direction.moneyOut,
+      kind: TransactionKind.expense,
+      hint: 'housing.rent',
+      isPerson: true,
+    ),
+    LineRule(
+      startsWith: start,
+      direction: Direction.moneyOut,
+      kind: TransactionKind.expense,
+      hint: 'people.sent',
+      isPerson: true,
+    ),
+  ],
+  for (final start in ['Virement Interac', 'Interac e-Transfer'])
+    LineRule(startsWith: start, kind: TransactionKind.income, hint: 'income.reimbursements', isPerson: true),
   // Debit card purchases (ACH).
-  LineRule(startsWith: 'Achat', direction: Direction.moneyOut, kind: TransactionKind.expense),
-  LineRule(startsWith: 'Achat', direction: Direction.moneyIn, kind: TransactionKind.refund),
+  for (final start in ['Achat', 'Purchase']) ...[
+    LineRule(startsWith: start, direction: Direction.moneyOut, kind: TransactionKind.expense),
+    LineRule(startsWith: start, direction: Direction.moneyIn, kind: TransactionKind.refund),
+  ],
 ];
 
 /// Card export lines by description (no sections in the CSV: payments, fees

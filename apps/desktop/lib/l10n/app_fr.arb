@@ -130,6 +130,7 @@
   "guideOpen": "Comment ?",
   "importAlready": "Déjà importé",
   "importInvalid": "Non importé : les totaux du relevé ne concordent pas",
+  "importUnknownLines": "Non importé : certaines lignes sont d'un type que l'application ne connaît pas encore et seraient mal comptées (la banque a peut-être changé ses libellés ou la langue de l'export). Rien n'a été écrit.",
   "importUnknown": "Relevé non reconnu. Banques prises en charge : {banks}",
   "importError": "Impossible de lire le fichier : {message}",
   "importHistory": "Relevés importés",

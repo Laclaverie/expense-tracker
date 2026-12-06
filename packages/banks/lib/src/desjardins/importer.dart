@@ -44,7 +44,7 @@ class DesjardinsImporter extends BankImporter {
   List<StatementFormat> get formats => const [account, card];
 
   @override
-  List<LineRule> get lineRules => const [...accountRules, ...cardRules, ...csvAccountRules, ...csvCardRules];
+  List<LineRule> get lineRules => [...accountRules, ...cardRules, ...csvAccountRules, ...csvCardRules];
 
   // Screenshots in apps/desktop/assets/guides/desjardins/ (AccèsD, October 2026).
   @override
