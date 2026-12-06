@@ -451,6 +451,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importInvalid => 'Non importé : les totaux du relevé ne concordent pas';
 
   @override
+  String get importUnknownLines =>
+      'Non importé : certaines lignes sont d\'un type que l\'application ne connaît pas encore et seraient mal comptées (la banque a peut-être changé ses libellés ou la langue de l\'export). Rien n\'a été écrit.';
+
+  @override
   String importUnknown(String banks) {
     return 'Relevé non reconnu. Banques prises en charge : $banks';
   }

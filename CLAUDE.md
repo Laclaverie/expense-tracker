@@ -123,8 +123,12 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
   file names the card used (mapped to the PDF card account on import), no card balance → not verified.
   `banks:compare` on real files: PDF and CSV agree line for line on the same dates.
 - Line kinds come from `LineRule` tables, never `switch`es. Unmatched lines fall back to expense / refund (a
-  deposit would lower spending) and are reported as `ImportedStatement.warnings`: `banks:parse` prints them and
-  `testFixtures` fails on them. Run `banks:parse` when a new period of statements arrives.
+  deposit would lower spending) and are reported as `ImportedStatement.warnings`: `banks:parse` prints them,
+  `testFixtures` fails on them and the app refuses the file (`ImportStatus.unknownLines`). Run `banks:parse` when a
+  new period of statements arrives.
+- Bank exports follow the browser's language (Desjardins: `PCA`/`TS01`, `Payroll /` in English): rules need each
+  wording, account codes map to the same refs. Two exports of the same days in different languages are matched by
+  account, date and amount (fingerprints include the description).
 - Scopes are (institution, currency) or a cash wallet, optionally one account (`Scope.accountId`; `Scope.whole`
   for targets). Statistics never mix currencies.
 - Coverage (`core/coverage.dart`): a month missing a statement is "missing", not "0 $"; averages skip it. A

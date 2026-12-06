@@ -230,6 +230,7 @@
   "guideOpen": "How?",
   "importAlready": "Already imported",
   "importInvalid": "Not imported: the statement's own totals don't match",
+  "importUnknownLines": "Not imported: some lines are of a type this app doesn't know yet, so they could be counted wrong (the bank may have changed its wording or the export language). Nothing was written.",
   "importUnknown": "Statement not recognized. Supported banks: {banks}",
   "@importUnknown": {
     "placeholders": {

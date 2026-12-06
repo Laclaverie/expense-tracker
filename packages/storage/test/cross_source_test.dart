@@ -83,6 +83,37 @@ void main() {
     expect(await db.select(db.transactions).get(), hasLength(5));
   });
 
+  // AccèsD writes the export in the browser's language: same days, same
+  // amounts, other codes and wording.
+  final csvEnglish = _csvAccount.replaceAll(',EOP,', ',PCA,').replaceAll('Achat /', 'Purchase /');
+
+  test('the same export in French then English: counted once, the French lines kept', () async {
+    final fr = await csv(_csvAccount, 'fr');
+    expect(fr.newCount, 4);
+    final r = await csv(csvEnglish, 'en');
+    expect((r.status, r.newCount, r.duplicateCount, r.unmatchedCount), (ImportStatus.imported, 0, 4, 0));
+    final rows = await db.select(db.transactions).get();
+    expect(rows, hasLength(4));
+    expect(rows.every((t) => t.description.startsWith('Achat')), isTrue);
+    expect((await db.select(db.accounts).get()).map((a) => a.ref), ['EOP']);
+  });
+
+  test('English then French, and a later export with one more identical purchase', () async {
+    await csv(csvEnglish, 'en');
+    final fr = await csv(_csvAccount, 'fr');
+    expect((fr.newCount, fr.duplicateCount), (0, 4));
+    // Downloaded again later: a third ACME CORP purchase of the same amount on Sept 2.
+    const later =
+        'Caisse ACME,1234567,PCA,2026/09/02,00014,Purchase /ACME CORP,"",12.34,"","","","","","",987.66,""\n'
+        'Caisse ACME,1234567,PCA,2026/09/02,00011,Purchase /ACME CORP,"",12.34,"","","","","","",1000.00,""\n'
+        'Caisse ACME,1234567,PCA,2026/09/02,00010,Purchase /ACME CORP,"",12.34,"","","","","","",1012.34,""\n'
+        'Caisse ACME,1234567,PCA,2026/09/20,00012,Purchase /ACME INC,"",5.00,"","","","","","",982.66,""\n'
+        'Caisse ACME,1234567,PCA,2026/10/01,00013,Purchase /ACME INC,"",5.00,"","","","","","",977.66,""\n';
+    final r = await csv(later, 'en-later');
+    expect((r.newCount, r.duplicateCount), (1, 4));
+    expect(await db.select(db.transactions).get(), hasLength(5));
+  });
+
   test('a card export lands on the card account of the statements; not verified; coverage by its own days', () async {
     final pdf = ImportedStatement(
       institution: 'desjardins',

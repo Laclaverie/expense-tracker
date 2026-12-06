@@ -17,6 +17,21 @@ Caisse ACME,1234567,ET01,2026/10/01,00002,Intérêt sur ET,"","",0.12,"","","","
 Caisse ACME,1234567,ET01,2026/09/15,00001,Ouverture de compte,"","",100.00,"","","","","",100.00,""
 ''';
 
+/// The same lines exported with the browser in English: other codes
+/// (`PCA`, `TS01`) and wording, same columns.
+const _accountEnglish = '''
+Caisse ACME,1234567,PCA,2026/10/05,00015,Money transfer sent to /PERSONNE09 /Loyer,"",900.00,"","","","","","",1088.66,"merci PERSONNE09"
+Caisse ACME,1234567,PCA,2026/10/04,00014,Bill payment - AccesD - Internet /Mastercard Desjardins,"",500.00,"","","","","","",1988.66,""
+Caisse ACME,1234567,PCA,2026/10/03,00013,Transfer - AccesD - Internet /to 1234567-TS1,"",100.00,"","","","","","",2488.66,""
+Caisse ACME,1234567,PCA,2026/10/03,00012,Purchase /ACME CORP,"",12.34,"","","","","","",2588.66,""
+Caisse ACME,1234567,PCA,2026/10/02,00011,Payroll /ACME CORP,"","",2000.00,"","","","","",2601.00,""
+Caisse ACME,1234567,PCA,2026/10/01,00010,Interac/Visa,"",4.00,"","","","","","",601.00,""
+Caisse ACME,1234567,PCA,2026/10/01,00009,Withdrawal on ATM /ACME 123,"",20.00,"","","","","","",605.00,""
+Caisse ACME,1234567,TS01,2026/10/03,00003,Transfer - AccesD - Internet /from 1234567-PCA,"","",100.00,"","","","","",200.12,""
+Caisse ACME,1234567,TS01,2026/10/01,00002,Interest on TS,"","",0.12,"","","","","",100.12,""
+Caisse ACME,1234567,TS01,2026/09/15,00001,Opening of account,"","",100.00,"","","","","",100.00,""
+''';
+
 /// Made-up card export: merchant (25) + city (13) + province, purchases in
 /// column 12, credits in column 13.
 const _card = '''
@@ -70,6 +85,31 @@ void main() {
       TransactionKind.interest,
       TransactionKind.transfer,
     ]);
+  });
+
+  test('account export in English: same accounts, kinds and categories as in French', () {
+    final en = importer.read(_csv(_accountEnglish)), fr = importer.read(_csv(_account));
+    expect(importer.detect(_csv(_accountEnglish)), 'desjardins-account');
+    expect(en.failedChecks, isEmpty);
+    expect(en.warnings, isEmpty);
+    expect(
+      [for (final a in en.accounts) (a.ref, a.type, a.closingBalance)],
+      [for (final a in fr.accounts) (a.ref, a.type, a.closingBalance)],
+    );
+    expect(
+      [for (final l in en.lines) (l.accountRef, l.date, l.amount, l.kind, l.categoryHint, l.isPerson)],
+      [for (final l in fr.lines) (l.accountRef, l.date, l.amount, l.kind, l.categoryHint, l.isPerson)],
+    );
+    expect(en.lines.firstWhere((l) => l.amount == -10000).merchantText, 'to ET 1');
+  });
+
+  test('account codes: English ones map to the French refs', () {
+    expect(
+      [
+        for (final c in ['EOP', 'ET01', 'ET02', 'PCA', 'TS01', 'TS02', 'CS']) accountRef(c),
+      ],
+      ['EOP', 'ET 1', 'ET 2', 'EOP', 'ET 1', 'ET 2', 'CS'],
+    );
   });
 
   test('account export in the AccesD order (days oldest first, a day newest first) reads the same', () {

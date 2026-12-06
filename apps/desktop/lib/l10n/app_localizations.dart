@@ -728,6 +728,12 @@ abstract class AppLocalizations {
   /// **'Not imported: the statement\'s own totals don\'t match'**
   String get importInvalid;
 
+  /// No description provided for @importUnknownLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Not imported: some lines are of a type this app doesn\'t know yet, so they could be counted wrong (the bank may have changed its wording or the export language). Nothing was written.'**
+  String get importUnknownLines;
+
   /// No description provided for @importUnknown.
   ///
   /// In en, this message translates to:
