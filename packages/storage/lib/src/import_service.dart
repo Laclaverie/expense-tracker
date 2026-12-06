@@ -16,6 +16,11 @@ enum ImportStatus {
 
   /// The statement failed its own checks. Nothing written.
   invalid,
+
+  /// Lines no rule of the plug-in knows (a new code, or the bank changed its
+  /// wording or language): their kind would be a guess, so nothing is
+  /// written. [ImportResult.failedChecks] holds the plug-in's masked warnings.
+  unknownLines,
 }
 
 /// Why a file was recognized as already imported.
@@ -103,6 +108,7 @@ class ImportService {
       );
     }
     if (!s.isValid) return ImportResult(ImportStatus.invalid, failedChecks: s.failedChecks);
+    if (s.warnings.isNotEmpty) return ImportResult(ImportStatus.unknownLines, failedChecks: s.warnings);
     if (s.lines.isNotEmpty && await _allLinesKnown(s)) {
       return const ImportResult(ImportStatus.alreadyImported, duplicateReason: DuplicateReason.sameLines);
     }
@@ -129,33 +135,31 @@ class ImportService {
             ),
           );
 
-      // The same lines read from another file type (a PDF statement and a CSV
-      // export of the same days) have other descriptions, so other
-      // fingerprints: inside the days the other file covers, a line is the
-      // one of the same account, date and amount (each matched once).
-      final elsewhere = await _daysFromOtherFileTypes(s.institution, fileType);
-      final matched = <String>{};
+      // The same lines read from another source (a PDF statement and a CSV
+      // export of the same days, or two exports in different languages) have
+      // other descriptions, so other fingerprints: inside the days the other
+      // file covers, a line is the one of the same account, date and amount
+      // (each matched once). Stored lines found by fingerprint are taken
+      // first, so a new line never claims the twin of a known one.
+      final elsewhere = await _daysFromOtherSources(s.institution, fileType, statementId);
+      final fingerprints = _fingerprints(s);
+      final known = {
+        for (final t in await (db.select(db.transactions)..where((t) => t.fingerprint.isIn(fingerprints))).get())
+          t.fingerprint: t.id,
+      };
+      final matched = {...known.values};
 
       final categorizer = await _categorizer();
-      final occ = occurrences([for (final l in s.lines) (l.accountRef, l.date, l.amount, l.description)]);
       var added = 0, duplicates = 0, review = 0, unmatched = 0;
       for (final (i, line) in s.lines.indexed) {
-        final fingerprint = lineFingerprint(
-          institution: s.institution,
-          accountRef: line.accountRef,
-          date: line.date,
-          amount: line.amount,
-          description: line.description,
-          occurrence: occ[i],
-        );
-        final exists = await (db.select(db.transactions)..where((t) => t.fingerprint.equals(fingerprint))).get();
-        if (exists.isNotEmpty) {
+        final fingerprint = fingerprints[i];
+        if (known.containsKey(fingerprint)) {
           duplicates++;
           continue;
         }
         final accountId = accountIds[line.accountRef]!;
         if (insideDays(line.date, elsewhere[accountId] ?? const [])) {
-          final same = await _sameLineElsewhere(accountId, line, fileType, matched);
+          final same = await _sameLineElsewhere(accountId, line, fileType, statementId, matched);
           if (same != null) {
             matched.add(same);
             duplicates++;
@@ -223,12 +227,16 @@ class ImportService {
 
   /// Days covered for each account by statements of [institution] read from
   /// another file type than [fileType].
-  Future<Map<int, List<DayRange>>> _daysFromOtherFileTypes(String institution, String fileType) async {
+  /// Days per account covered by other sources than a file of [fileType]
+  /// (statement [current] left out): every other file type, and for a text
+  /// export (CSV…) also the earlier exports, which may be in another language.
+  /// PDF statements don't overlap each other ([findSameStatement]).
+  Future<Map<int, List<DayRange>>> _daysFromOtherSources(String institution, String fileType, int current) async {
     final statements = await (db.select(db.statements)..where((t) => t.institution.equals(institution))).get();
     final days = statementDays(statements);
     final other = {
       for (final st in statements)
-        if (st.fileType != fileType) st.id,
+        if (st.id != current && (st.fileType != fileType || fileType != 'pdf')) st.id,
     };
     if (other.isEmpty) return const {};
     final out = <int, List<DayRange>>{};
@@ -245,8 +253,14 @@ class ImportService {
   }
 
   /// Id of a stored line of [accountId] with [line]'s date and amount, read
-  /// from another file type than [fileType], not in [taken].
-  Future<String?> _sameLineElsewhere(int accountId, ImportedLine line, String fileType, Set<String> taken) async {
+  /// from another source (see [_daysFromOtherSources]), not in [taken].
+  Future<String?> _sameLineElsewhere(
+    int accountId,
+    ImportedLine line,
+    String fileType,
+    int current,
+    Set<String> taken,
+  ) async {
     final q =
         db.select(db.transactions).join([
             innerJoin(db.statements, db.statements.id.equalsExp(db.transactions.statementId)),
@@ -255,7 +269,8 @@ class ImportService {
             db.transactions.accountId.equals(accountId) &
                 db.transactions.date.equals(line.date) &
                 db.transactions.amount.equals(line.amount) &
-                db.statements.fileType.equals(fileType).not() &
+                db.statements.id.equals(current).not() &
+                (fileType == 'pdf' ? db.statements.fileType.equals(fileType).not() : const Constant(true)) &
                 db.transactions.id.isNotIn(taken),
           )
           ..limit(1);

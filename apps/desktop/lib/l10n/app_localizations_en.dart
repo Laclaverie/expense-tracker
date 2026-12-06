@@ -444,6 +444,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importInvalid => 'Not imported: the statement\'s own totals don\'t match';
 
   @override
+  String get importUnknownLines =>
+      'Not imported: some lines are of a type this app doesn\'t know yet, so they could be counted wrong (the bank may have changed its wording or the export language). Nothing was written.';
+
+  @override
   String importUnknown(String banks) {
     return 'Statement not recognized. Supported banks: $banks';
   }

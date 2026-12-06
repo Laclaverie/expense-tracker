@@ -96,6 +96,9 @@ class ImportScreenState extends State<ImportScreen> {
           case ImportStatus.invalid:
             r.message = l.importInvalid;
             r.details = outcome.failedChecks;
+          case ImportStatus.unknownLines:
+            r.message = l.importUnknownLines;
+            r.details = outcome.failedChecks;
         }
       } on FormatException {
         r.message = l.importUnknown([for (final b in banks) b.displayName].join(', '));
