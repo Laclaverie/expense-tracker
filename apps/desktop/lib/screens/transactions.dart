@@ -26,12 +26,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   String _search = '';
   String? _category;
   int? _account;
-  bool _allDates = false;
+
+  /// Every date by default (the list and its export); picking a month in the
+  /// top bar narrows it to that month.
+  bool _allDates = true;
+  DateTime? _month;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final state = context.watch<AppState>();
+    if (_month != null && _month != state.month) _allDates = false;
+    _month = state.month;
     final index = context.watch<CategoryIndex>();
     final repo = context.read<ExpenseRepository>();
     final scope = state.scope;

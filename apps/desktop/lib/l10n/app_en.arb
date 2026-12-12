@@ -981,5 +981,19 @@
   "phoneAfterImport": "Send the new data to your phone?",
   "phoneAfterImportSend": "Send",
   "phoneNotNow": "Not now",
-  "phonePreparing": "Preparing the copy for the phone…"
+  "phonePreparing": "Preparing the copy for the phone…",
+  "recentChanges": "Recently categorized",
+  "recentChangesEmpty": "Your category choices show up here, with a button to undo them.",
+  "changeConfirmed": "Suggestion accepted: {category}",
+  "@changeConfirmed": {"placeholders": {"category": {"type": "String"}}},
+  "changeWas": "was: {category}",
+  "@changeWas": {"placeholders": {"category": {"type": "String"}}},
+  "changeMoreLines": "{count, plural, =1{+1 other line} other{+{count} other lines}}",
+  "@changeMoreLines": {"placeholders": {"count": {"type": "int"}}},
+  "changeRemembered": "always for this merchant",
+  "undoneCount": "{count, plural, =1{1 transaction back as it was} other{{count} transactions back as they were}}",
+  "@undoneCount": {"placeholders": {"count": {"type": "int"}}},
+  "undoneNone": "Nothing to undo: these transactions were changed since.",
+  "searchRules": "Search a rule or a merchant",
+  "noMatch": "No results"
 }

@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'category_history.dart';
 import 'database.dart';
 import 'statement_days.dart';
 
@@ -273,8 +274,31 @@ class ExpenseRepository {
 
   /// Sets a transaction's category by hand. With [rememberForMerchant], future
   /// imports of the same merchant get this category, and so do this merchant's
-  /// past transactions not categorized by hand.
-  Future<int> setCategory(String txnId, String categoryId, {bool rememberForMerchant = false}) =>
+  /// past transactions not categorized by hand. Recorded in the history
+  /// ([watchCategoryChanges], [undoCategoryChange]).
+  Future<int> setCategory(String txnId, String categoryId, {bool rememberForMerchant = false}) async {
+    final txn = await (db.select(db.transactions)..where((t) => t.id.equals(txnId))).getSingle();
+    final merchant = rememberForMerchant ? txn.merchantId : null;
+    final others = merchant == null
+        ? const <String>[]
+        : [for (final t in await (db.select(db.transactions)..where((t) => _rememberedLines(t, merchant))).get()) t.id];
+    return recordCategoryChange(
+      db,
+      action: 'set',
+      txnIds: [txnId, ...others.where((id) => id != txnId)],
+      categoryId: categoryId,
+      merchantId: merchant,
+      write: () => _setCategory(txnId, categoryId, rememberForMerchant: rememberForMerchant),
+    );
+  }
+
+  /// A merchant's lines that "Always use this category" recategorizes.
+  Expression<bool> _rememberedLines($TransactionsTable t, int merchantId) =>
+      t.merchantId.equals(merchantId) &
+      t.confidence.equals('user').not() &
+      t.kind.isIn([TransactionKind.expense.name, TransactionKind.refund.name]);
+
+  Future<int> _setCategory(String txnId, String categoryId, {bool rememberForMerchant = false}) =>
       db.transaction(() async {
         final txn = await (db.select(db.transactions)..where((t) => t.id.equals(txnId))).getSingle();
         await (db.delete(db.splits)..where((s) => s.transactionId.equals(txnId))).go();
@@ -290,21 +314,14 @@ class ExpenseRepository {
         await (db.update(
           db.merchants,
         )..where((m) => m.id.equals(txn.merchantId!))).write(MerchantsCompanion(categoryId: Value(categoryId)));
-        final others =
-            await (db.update(db.transactions)..where(
-                  (t) =>
-                      t.merchantId.equals(txn.merchantId!) &
-                      t.confidence.equals('user').not() &
-                      t.kind.isIn([TransactionKind.expense.name, TransactionKind.refund.name]),
-                ))
-                .write(
-                  TransactionsCompanion(
-                    categoryId: Value(categoryId),
-                    confidence: Value(Confidence.merchant.name),
-                    needsReview: const Value(false),
-                    updatedAt: Value(DateTime.now()),
-                  ),
-                );
+        final others = await (db.update(db.transactions)..where((t) => _rememberedLines(t, txn.merchantId!))).write(
+          TransactionsCompanion(
+            categoryId: Value(categoryId),
+            confidence: Value(Confidence.merchant.name),
+            needsReview: const Value(false),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
         return 1 + others;
       });
 
@@ -335,24 +352,42 @@ class ExpenseRepository {
 
   /// Gives [categoryId] to several transactions at once (a choice made by hand
   /// in the review queue): same as [setCategory] without remembering merchants.
-  Future<int> setCategoryMany(List<String> txnIds, String categoryId) => db.transaction(() async {
-    await (db.delete(db.splits)..where((s) => s.transactionId.isIn(txnIds))).go();
-    return (db.update(db.transactions)..where((t) => t.id.isIn(txnIds))).write(
-      TransactionsCompanion(
-        categoryId: Value(categoryId),
-        confidence: const Value('user'),
-        needsReview: const Value(false),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-  });
+  /// Recorded in the history as one change.
+  Future<int> setCategoryMany(List<String> txnIds, String categoryId) => recordCategoryChange(
+    db,
+    action: 'set',
+    txnIds: txnIds,
+    categoryId: categoryId,
+    write: () async {
+      await (db.delete(db.splits)..where((s) => s.transactionId.isIn(txnIds))).go();
+      return (db.update(db.transactions)..where((t) => t.id.isIn(txnIds))).write(
+        TransactionsCompanion(
+          categoryId: Value(categoryId),
+          confidence: const Value('user'),
+          needsReview: const Value(false),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+    },
+  );
 
   /// Accepts the suggested category of several transactions; those without a
-  /// precise category (none, or only a group) stay in review.
-  Future<int> confirmMany(List<String> txnIds) =>
-      (db.update(db.transactions)..where((t) => t.id.isIn(txnIds) & t.categoryId.like('%.%'))).write(
-        TransactionsCompanion(needsReview: const Value(false), updatedAt: Value(DateTime.now())),
-      );
+  /// precise category (none, or only a group) stay in review. Recorded in the
+  /// history as one change.
+  Future<int> confirmMany(List<String> txnIds) => recordCategoryChange(
+    db,
+    action: 'confirm',
+    txnIds: txnIds,
+    write: () => (db.update(db.transactions)..where((t) => t.id.isIn(txnIds) & t.categoryId.like('%.%'))).write(
+      TransactionsCompanion(needsReview: const Value(false), updatedAt: Value(DateTime.now())),
+    ),
+  );
+
+  /// The [limit] latest category choices made by hand, not undone, newest first.
+  Stream<List<CategoryChange>> watchCategoryChanges({int limit = 10}) => watchCategoryChangesOf(db, limit: limit);
+
+  /// Undoes a category choice of [watchCategoryChanges]; returns the lines restored.
+  Future<int> undoCategoryChange(int id) => undoCategoryChangeOf(db, id);
 
   /// The spending categories used most over the [days] before the latest
   /// transaction (reviewed lines only), most used first: offered first in the
@@ -384,9 +419,14 @@ class ExpenseRepository {
         TransactionsCompanion(anomalyOk: Value(ok), updatedAt: Value(DateTime.now())),
       );
 
-  /// Accepts the suggested category.
-  Future<void> confirm(String txnId) => (db.update(db.transactions)..where((t) => t.id.equals(txnId))).write(
-    TransactionsCompanion(needsReview: const Value(false), updatedAt: Value(DateTime.now())),
+  /// Accepts the suggested category. Recorded in the history.
+  Future<void> confirm(String txnId) => recordCategoryChange(
+    db,
+    action: 'confirm',
+    txnIds: [txnId],
+    write: () => (db.update(db.transactions)..where((t) => t.id.equals(txnId))).write(
+      TransactionsCompanion(needsReview: const Value(false), updatedAt: Value(DateTime.now())),
+    ),
   );
 
   Future<void> setKind(String txnId, TransactionKind kind) =>

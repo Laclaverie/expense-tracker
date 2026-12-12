@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:core/core.dart' as core;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -18,7 +19,6 @@ class CategoriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final index = context.watch<CategoryIndex>();
-    final repo = context.read<ExpenseRepository>();
     final t = Theme.of(context).textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,73 +87,7 @@ class CategoriesScreen extends StatelessWidget {
           ),
         ),
         const VerticalDivider(width: 1),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Row(
-                children: [
-                  Text(l.rules, style: t.headlineSmall),
-                  const Spacer(),
-                  FilledButton.tonalIcon(
-                    onPressed: () => _addRule(context),
-                    icon: const Icon(Icons.add),
-                    label: Text(l.addRule),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              StreamBuilder<List<RuleRow>>(
-                stream: repo.watchRules(),
-                builder: (context, snap) {
-                  final rules = snap.data ?? const <RuleRow>[];
-                  if (rules.isEmpty) return Text(l.noRules, style: t.bodySmall);
-                  return Column(
-                    children: [
-                      for (final r in rules)
-                        ListTile(
-                          dense: true,
-                          leading: CircleAvatar(radius: 5, backgroundColor: groupColor(context, r.categoryId)),
-                          title: Text(
-                            l.ruleSummary(
-                              r.descriptionContains ?? r.merchantKey ?? r.code ?? '',
-                              index.name(context, r.categoryId),
-                            ),
-                          ),
-                          trailing: IconButton(
-                            tooltip: l.delete,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => repo.deleteRule(r.id),
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 24),
-              Text(l.rememberedMerchants, style: t.titleMedium),
-              const SizedBox(height: 8),
-              StreamBuilder<List<Merchant>>(
-                stream: repo.watchRememberedMerchants(),
-                builder: (context, snap) => Column(
-                  children: [
-                    for (final m in snap.data ?? const <Merchant>[])
-                      ListTile(
-                        dense: true,
-                        leading: CircleAvatar(radius: 5, backgroundColor: groupColor(context, m.categoryId)),
-                        title: Text(l.merchantRule(m.name, index.name(context, m.categoryId))),
-                        trailing: IconButton(
-                          tooltip: l.delete,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => repo.forgetMerchant(m.id),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        const Expanded(child: _RulesPanel()),
       ],
     );
   }
@@ -345,7 +279,7 @@ class CategoriesScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _addRule(BuildContext context) async {
+  static Future<void> _addRule(BuildContext context) async {
     final l = AppLocalizations.of(context);
     final repo = context.read<ExpenseRepository>();
     final text = TextEditingController();
@@ -372,5 +306,118 @@ class CategoriesScreen extends StatelessWidget {
     final picked = await pickCategory(context);
     if (picked == null) return;
     await repo.addRule(categoryId: picked.categoryId, descriptionContains: contains.trim());
+  }
+}
+
+/// Rules and remembered merchants, with a search over their text and their
+/// category's names (French and English, accents ignored).
+class _RulesPanel extends StatefulWidget {
+  const _RulesPanel();
+
+  @override
+  State<_RulesPanel> createState() => _RulesPanelState();
+}
+
+class _RulesPanelState extends State<_RulesPanel> {
+  String _query = '';
+
+  /// Every word of the search is in [text] or in the names of [categoryId].
+  bool _matches(CategoryIndex index, String text, String? categoryId) {
+    final words = core.stripAccents(_query).split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final row = index[categoryId];
+    final haystack = core.stripAccents('$text ${row?.nameFr ?? ''} ${row?.nameEn ?? ''}');
+    return words.every(haystack.contains);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final index = context.watch<CategoryIndex>();
+    final repo = context.read<ExpenseRepository>();
+    final t = Theme.of(context).textTheme;
+    final searching = _query.trim().isNotEmpty;
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Row(
+          children: [
+            Text(l.rules, style: t.headlineSmall),
+            const Spacer(),
+            FilledButton.tonalIcon(
+              onPressed: () => CategoriesScreen._addRule(context),
+              icon: const Icon(Icons.add),
+              label: Text(l.addRule),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: l.searchRules,
+            isDense: true,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (v) => setState(() => _query = v),
+        ),
+        const SizedBox(height: 12),
+        StreamBuilder<List<RuleRow>>(
+          stream: repo.watchRules(),
+          builder: (context, snap) {
+            final all = snap.data ?? const <RuleRow>[];
+            String text(RuleRow r) => r.descriptionContains ?? r.merchantKey ?? r.code ?? '';
+            final rules = [
+              for (final r in all)
+                if (_matches(index, text(r), r.categoryId)) r,
+            ];
+            if (all.isEmpty) return Text(l.noRules, style: t.bodySmall);
+            if (rules.isEmpty) return Text(l.noMatch, style: t.bodySmall);
+            return Column(
+              children: [
+                for (final r in rules)
+                  ListTile(
+                    dense: true,
+                    leading: CircleAvatar(radius: 5, backgroundColor: groupColor(context, r.categoryId)),
+                    title: Text(l.ruleSummary(text(r), index.name(context, r.categoryId))),
+                    trailing: IconButton(
+                      tooltip: l.delete,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => repo.deleteRule(r.id),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        Text(l.rememberedMerchants, style: t.titleMedium),
+        const SizedBox(height: 8),
+        StreamBuilder<List<Merchant>>(
+          stream: repo.watchRememberedMerchants(),
+          builder: (context, snap) {
+            final merchants = [
+              for (final m in snap.data ?? const <Merchant>[])
+                if (_matches(index, m.name, m.categoryId)) m,
+            ];
+            if (merchants.isEmpty && searching) return Text(l.noMatch, style: t.bodySmall);
+            return Column(
+              children: [
+                for (final m in merchants)
+                  ListTile(
+                    dense: true,
+                    leading: CircleAvatar(radius: 5, backgroundColor: groupColor(context, m.categoryId)),
+                    title: Text(l.merchantRule(m.name, index.name(context, m.categoryId))),
+                    trailing: IconButton(
+                      tooltip: l.delete,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => repo.forgetMerchant(m.id),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
   }
 }

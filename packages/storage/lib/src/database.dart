@@ -6,7 +6,19 @@ import 'tables.dart';
 part 'database.g.dart';
 
 @DriftDatabase(
-  tables: [Accounts, Statements, Categories, Merchants, Rules, Transactions, Splits, Targets, PairedPhones],
+  tables: [
+    Accounts,
+    Statements,
+    Categories,
+    Merchants,
+    Rules,
+    Transactions,
+    Splits,
+    Targets,
+    PairedPhones,
+    CategoryChanges,
+    CategoryChangeLines,
+  ],
 )
 class ExpenseDatabase extends _$ExpenseDatabase {
   /// [readOnly]: a copy opened by the phone app. It never seeds categories and
@@ -16,7 +28,7 @@ class ExpenseDatabase extends _$ExpenseDatabase {
   final bool readOnly;
 
   /// Read before opening a file, to copy it when this version will migrate it.
-  static const currentSchemaVersion = 10;
+  static const currentSchemaVersion = 11;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -73,6 +85,10 @@ class ExpenseDatabase extends _$ExpenseDatabase {
       }
       if (from < 9) await m.addColumn(categories, categories.excludedFromShare);
       if (from < 10) await m.createTable(pairedPhones);
+      if (from < 11) {
+        await m.createTable(categoryChanges);
+        await m.createTable(categoryChangeLines);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -173,6 +189,24 @@ class ExpenseDatabase extends _$ExpenseDatabase {
       'UPDATE merchants SET category_id = $target WHERE category_id = ?',
       variables: v,
       updates: {merchants},
+    );
+    for (final (table, column) in const [
+      ('category_changes', 'category_id'),
+      ('category_changes', 'merchant_previous_category_id'),
+      ('category_change_lines', 'category_id'),
+      ('category_change_lines', 'previous_category_id'),
+    ]) {
+      await customUpdate(
+        'UPDATE $table SET $column = $target WHERE $column = ?',
+        variables: v,
+        updates: {categoryChanges, categoryChangeLines},
+      );
+    }
+    // Splits kept for an undo name categories inside JSON: a moved one is dropped.
+    await customUpdate(
+      "UPDATE category_change_lines SET previous_splits = NULL WHERE previous_splits LIKE '%' || ? || '%'",
+      variables: [Variable.withString('"$from"')],
+      updates: {categoryChangeLines},
     );
     if (to == null) {
       await customUpdate('DELETE FROM splits WHERE category_id = ?', variables: v, updates: {splits});

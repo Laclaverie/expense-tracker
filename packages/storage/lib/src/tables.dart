@@ -205,3 +205,43 @@ class PairedPhones extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// A category choice made by hand (review queue, transactions list): kept so
+/// it can be undone. The last 50 are kept. A developer copy drops them.
+@DataClassName('CategoryChangeRow')
+class CategoryChanges extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get at => dateTime()();
+
+  /// `set` (a category picked) or `confirm` (the suggestion accepted).
+  TextColumn get action => text()();
+
+  /// The category picked; null for `confirm`.
+  TextColumn get categoryId => text().nullable()();
+
+  /// "Always use this category for …": the merchant whose remembered
+  /// category changed, and the one it had before.
+  IntColumn get merchantId => integer().nullable()();
+  TextColumn get merchantPreviousCategoryId => text().nullable()();
+
+  /// Set once undone (the change then leaves the history list).
+  DateTimeColumn get undoneAt => dateTime().nullable()();
+}
+
+/// One transaction a [CategoryChanges] row changed: what it was before and
+/// what the change made it. Undo restores a line only while it is still as
+/// the change left it (a later choice wins).
+@DataClassName('CategoryChangeLineRow')
+class CategoryChangeLines extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get changeId => integer().references(CategoryChanges, #id, onDelete: KeyAction.cascade)();
+  TextColumn get transactionId => text().references(Transactions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get previousCategoryId => text().nullable()();
+  TextColumn get previousConfidence => text()();
+  BoolColumn get previousNeedsReview => boolean()();
+
+  /// Splits removed by the change, `[[categoryId, cents], …]` (JSON); null: none.
+  TextColumn get previousSplits => text().nullable()();
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get confidence => text()();
+}

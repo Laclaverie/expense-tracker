@@ -19,12 +19,13 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 ## Status
 
 - Desktop app: import (drag & drop, duplicate detection, coverage grid, supported banks list, "my bank isn't
-  listed" page writing a masked copy — `screens/add_bank.dart`), review (reason per line, sort,
+  listed" page writing a masked copy — `screens/add_bank.dart`), review (reason per line, sort, "Récemment classées": last 10 hand-made category choices with undo —
+  `storage/category_history.dart`, `widgets/recent_changes.dart` —,
   bulk category / confirm after a confirmation dialog, copy name to search, learned one-click suggestions),
   notification bell (due statements, spending anomalies), global search (Ctrl+K), transactions, splits, targets
   (week/month/year), dashboard, statistics (trends, categories, merchants, compare, balances, recurring
   payments; per account; narrowed to a category with per-store cards; category shares without
-  excluded categories such as rent, B36), accounts, categories & rules (picker: keyboard,
+  excluded categories such as rent, B36), accounts, categories & rules (search over rules and remembered merchants; picker: keyboard,
   search aliases from `core/category_search.dart`, frequent categories), FR/EN.
 - Banks: Desjardins — PDF (account statement, Odyssée Mastercard original and October 2026 layouts) and
   the AccèsD CSV export (account, card; preferred source, last 18 months). Same days from a PDF and a CSV
@@ -76,7 +77,7 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 | `packages/banks` | Bank plug-ins: `lib/src/<bank>/` (Desjardins = reference: `pdf/` and `csv/` readers, 14 fixtures in `test/fixtures/desjardins`); contract `BankImporter` / `StatementFormat` / `ExportGuide` / `LineRule` tables + CSV and anonymization helpers (`lib/plugin.dart`); `testing.dart` (`testFixtures`); registry `lib/banks.dart`; CLIs `dump`, `parse`, `anonymize`, `shape` (`--facts`), `check`, `compare` (no data, for cloud agents) |
 | `packages/core` | Domain: `ImportedStatement`, categories (`defaultCategories`, `retiredCategories`), merchants, categorizer, transfers, targets, analysis, coverage, balances, recurring |
 | `packages/demo` | Made-up personas (`persona.dart`: shops and the `Persona` type; `couple.dart` — the fixtures' household —, `freelancer.dart`; seeded, no real data), lived by `household.dart`, written as Desjardins statements and card CSV exports (`desjardins/`): the banks' fixtures (`demo:fixtures`), the demo database (`demo:database`) and the showcase (`demo:showcase`, `demo.bat`) |
-| `packages/storage` | drift/SQLite: `tables.dart`, `database.dart` (schema v10 + migrations; `openReadOnlyDatabase` for the phone), `import_service.dart`, `repository.dart`, `backup.dart` |
+| `packages/storage` | drift/SQLite: `tables.dart`, `database.dart` (schema v11 + migrations; `openReadOnlyDatabase` for the phone), `import_service.dart`, `repository.dart`, `backup.dart` |
 | `packages/sync` | Desktop → phone transfer: `PairingInfo` (QR payload), HMAC request signing, `Manifest` (size, SHA-256, schema), `SyncServer` (desktop, 10-minute window), `SyncClient` (phone: download, check, swap by two renames, ack), UDP discovery, `lanAddresses` |
 | `apps/mobile` | Flutter Android app, read-only: `lib/session.dart` (open database + password in memory), `phone_store.dart` (pairing, copies), `shell.dart`, `screens/` (`stats.dart` + `stats/` one file per view), `lib/l10n/app_{en,fr}.arb`. Depends on `core`, `storage`, `sync` — never `banks` / `pdf_words` (`demo`: dev-only, tests) |
 | `apps/desktop` | Flutter Windows app: `lib/screens/*` (a big screen keeps its entry file and puts its parts in a folder of the same name: `screens/stats.dart` + `screens/stats/` one file per tab, shared `charts.dart` / `widgets.dart`), `lib/widgets/*`, `lib/l10n/app_{en,fr}.arb` |

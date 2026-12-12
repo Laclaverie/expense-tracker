@@ -102,6 +102,19 @@ void main() {
 
   Database openCopy() => openKeyed(copy, dev, readOnly: true);
 
+  test('the history of category choices is not copied (it keeps unscaled amounts)', () {
+    final raw = openKeyed(db, owner, readOnly: true);
+    final c = openCopy();
+    try {
+      expect(raw.select('SELECT COUNT(*) AS n FROM category_changes').first['n'], greaterThan(0));
+      expect(c.select('SELECT COUNT(*) AS n FROM category_changes').first['n'], 0);
+      expect(c.select('SELECT COUNT(*) AS n FROM category_change_lines').first['n'], 0);
+    } finally {
+      raw.close();
+      c.close();
+    }
+  });
+
   test('the copy is encrypted with the developer password, not the owner\'s', () {
     expect(databaseFileState(copy), DatabaseFileState.encrypted);
     expect(passwordOpens(copy, owner), isFalse);

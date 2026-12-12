@@ -1611,4 +1611,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phonePreparing => 'Preparing the copy for the phone…';
+
+  @override
+  String get recentChanges => 'Recently categorized';
+
+  @override
+  String get recentChangesEmpty => 'Your category choices show up here, with a button to undo them.';
+
+  @override
+  String changeConfirmed(String category) {
+    return 'Suggestion accepted: $category';
+  }
+
+  @override
+  String changeWas(String category) {
+    return 'was: $category';
+  }
+
+  @override
+  String changeMoreLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count other lines',
+      one: '+1 other line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeRemembered => 'always for this merchant';
+
+  @override
+  String undoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions back as they were',
+      one: '1 transaction back as it was',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get undoneNone => 'Nothing to undo: these transactions were changed since.';
+
+  @override
+  String get searchRules => 'Search a rule or a merchant';
+
+  @override
+  String get noMatch => 'No results';
 }

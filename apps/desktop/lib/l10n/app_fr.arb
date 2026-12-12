@@ -464,5 +464,15 @@
   "phoneAfterImport": "Envoyer les nouvelles données à votre téléphone ?",
   "phoneAfterImportSend": "Envoyer",
   "phoneNotNow": "Plus tard",
-  "phonePreparing": "Préparation de la copie pour le téléphone…"
+  "phonePreparing": "Préparation de la copie pour le téléphone…",
+  "recentChanges": "Récemment classées",
+  "recentChangesEmpty": "Vos choix de catégorie apparaîtront ici, avec un bouton pour les annuler.",
+  "changeConfirmed": "Suggestion acceptée : {category}",
+  "changeWas": "avant : {category}",
+  "changeMoreLines": "{count, plural, =1{+1 autre ligne} other{+{count} autres lignes}}",
+  "changeRemembered": "toujours pour ce marchand",
+  "undoneCount": "{count, plural, =1{1 transaction remise comme avant} other{{count} transactions remises comme avant}}",
+  "undoneNone": "Rien à annuler : ces transactions ont été modifiées depuis.",
+  "searchRules": "Rechercher une règle ou un marchand",
+  "noMatch": "Aucun résultat"
 }
