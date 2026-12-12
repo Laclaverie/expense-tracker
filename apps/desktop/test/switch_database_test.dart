@@ -7,7 +7,7 @@ import 'package:expense_desktop/l10n/app_localizations.dart';
 import 'package:expense_desktop/main.dart';
 import 'package:expense_desktop/screens/shell.dart';
 import 'package:expense_desktop/widgets/database_chooser.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:storage/storage.dart';

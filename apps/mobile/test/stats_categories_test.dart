@@ -7,8 +7,7 @@ import 'package:expense_mobile/screens/stats/trends.dart';
 import 'package:expense_mobile/screens/stats/widgets.dart';
 import 'package:expense_mobile/style.dart' show CategoryIndex;
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart' hide Split;
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' hide Split;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';
@@ -92,11 +91,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Provider.value(
           value: CategoryIndex(const []),

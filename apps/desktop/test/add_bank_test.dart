@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:banks/banks.dart' show PdfInput, TextInput;
 import 'package:expense_desktop/l10n/app_localizations.dart';
 import 'package:expense_desktop/screens/add_bank.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf_words/pdf_words.dart';

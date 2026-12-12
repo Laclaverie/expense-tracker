@@ -1,6 +1,6 @@
 // Small widgets shared by the Statistics tabs (sortable column title, notice, line lists).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storage/storage.dart';
 
 import '../../widgets/transactions_dialog.dart';

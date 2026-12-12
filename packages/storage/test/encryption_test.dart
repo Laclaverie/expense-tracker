@@ -142,6 +142,12 @@ void main() {
       expect(() => openKeyed(file, other), throwsA(isA<WrongPasswordException>()));
     });
 
+    test('a file that is not a database counts as a wrong password', () {
+      file.writeAsBytesSync([1, 2, 3]);
+      expect(passwordOpens(file, password), isFalse);
+      expect(() => openKeyed(file, password), throwsA(isA<WrongPasswordException>()));
+    });
+
     test('opens with the plain SQLCipher 4 settings (DB Browser for SQLite, sqlcipher shell)', () async {
       await createEncrypted(file);
       final raw = sqlite3.open(file.path, mode: OpenMode.readOnly);

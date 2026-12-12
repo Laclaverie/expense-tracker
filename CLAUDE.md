@@ -122,6 +122,11 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 
 ## Gotchas learned the hard way
 
+- Material lives in the `material_ui` package since Flutter 3.50: import `package:material_ui/material_ui.dart`,
+  never the deprecated `package:flutter/material.dart` (analyze fails). Localization delegates:
+  `AppLocalizations.localizationsDelegates` (material_ui's `GlobalMaterialLocalizations.delegates`), not
+  `flutter_localizations`' `Global*Localizations`. fl_chart, qr_flutter and mobile_scanner still use the old
+  library; none of the widgets we use reads its `Theme`, so no `MaterialUiCompatibilityBridge`.
 - **Always build with `--no-tree-shake-icons`** (the .bat files do). A stale icon-font subset cache made newly
   used icons render blank. `flutter clean` also fixes it.
 - Dates are stored as ISO text (`store_date_time_values_as_text: true`); before that, dates showed one day early.

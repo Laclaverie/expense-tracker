@@ -1,5 +1,5 @@
 import 'package:core/core.dart' show TransactionKind, targetCovers;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';
 

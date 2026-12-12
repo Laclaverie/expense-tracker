@@ -73,8 +73,9 @@ void _cipher(Database db) {
 /// [WrongPasswordException] when the file doesn't open with it.
 void applyKey(Database db, String password) {
   _cipher(db);
-  db.execute('PRAGMA key = ${_quoted(password)}');
   try {
+    // Newer SQLite3MultipleCiphers already refuse a file that isn't a database here ("Setting key failed").
+    db.execute('PRAGMA key = ${_quoted(password)}');
     db.select('SELECT count(*) FROM sqlite_master');
   } on SqliteException {
     throw const WrongPasswordException();
