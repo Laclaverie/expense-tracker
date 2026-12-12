@@ -5,6 +5,7 @@ library;
 
 import 'plugin.dart';
 import 'src/desjardins/importer.dart';
+import 'src/lcl/importer.dart';
 
 export 'plugin.dart' show BankImporter, PdfInput, StatementFormat, StatementInput, TextInput, statementFileTypes;
 
@@ -12,6 +13,7 @@ export 'plugin.dart' show BankImporter, PdfInput, StatementFormat, StatementInpu
 const List<BankImporter> banks = [
   // One line per bank, in alphabetical order:
   DesjardinsImporter(),
+  LclImporter(),
 ];
 
 /// The plug-in for [institution] (`desjardins`), if registered.
