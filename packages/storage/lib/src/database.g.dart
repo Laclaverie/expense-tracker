@@ -4337,6 +4337,905 @@ class PairedPhonesCompanion extends UpdateCompanion<PairedPhoneRow> {
   }
 }
 
+class $CategoryChangesTable extends CategoryChanges with TableInfo<$CategoryChangesTable, CategoryChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoryChangesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _merchantIdMeta = const VerificationMeta('merchantId');
+  @override
+  late final GeneratedColumn<int> merchantId = GeneratedColumn<int>(
+    'merchant_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _merchantPreviousCategoryIdMeta = const VerificationMeta('merchantPreviousCategoryId');
+  @override
+  late final GeneratedColumn<String> merchantPreviousCategoryId = GeneratedColumn<String>(
+    'merchant_previous_category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _undoneAtMeta = const VerificationMeta('undoneAt');
+  @override
+  late final GeneratedColumn<DateTime> undoneAt = GeneratedColumn<DateTime>(
+    'undone_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, at, action, categoryId, merchantId, merchantPreviousCategoryId, undoneAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'category_changes';
+  @override
+  VerificationContext validateIntegrity(Insertable<CategoryChangeRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(_actionMeta, action.isAcceptableOrUnknown(data['action']!, _actionMeta));
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    }
+    if (data.containsKey('merchant_id')) {
+      context.handle(_merchantIdMeta, merchantId.isAcceptableOrUnknown(data['merchant_id']!, _merchantIdMeta));
+    }
+    if (data.containsKey('merchant_previous_category_id')) {
+      context.handle(
+        _merchantPreviousCategoryIdMeta,
+        merchantPreviousCategoryId.isAcceptableOrUnknown(
+          data['merchant_previous_category_id']!,
+          _merchantPreviousCategoryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('undone_at')) {
+      context.handle(_undoneAtMeta, undoneAt.isAcceptableOrUnknown(data['undone_at']!, _undoneAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CategoryChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoryChangeRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      at: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}at'])!,
+      action: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}action'])!,
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id']),
+      merchantId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}merchant_id']),
+      merchantPreviousCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merchant_previous_category_id'],
+      ),
+      undoneAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}undone_at']),
+    );
+  }
+
+  @override
+  $CategoryChangesTable createAlias(String alias) {
+    return $CategoryChangesTable(attachedDatabase, alias);
+  }
+}
+
+class CategoryChangeRow extends DataClass implements Insertable<CategoryChangeRow> {
+  final int id;
+  final DateTime at;
+
+  /// `set` (a category picked) or `confirm` (the suggestion accepted).
+  final String action;
+
+  /// The category picked; null for `confirm`.
+  final String? categoryId;
+
+  /// "Always use this category for …": the merchant whose remembered
+  /// category changed, and the one it had before.
+  final int? merchantId;
+  final String? merchantPreviousCategoryId;
+
+  /// Set once undone (the change then leaves the history list).
+  final DateTime? undoneAt;
+  const CategoryChangeRow({
+    required this.id,
+    required this.at,
+    required this.action,
+    this.categoryId,
+    this.merchantId,
+    this.merchantPreviousCategoryId,
+    this.undoneAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['action'] = Variable<String>(action);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || merchantId != null) {
+      map['merchant_id'] = Variable<int>(merchantId);
+    }
+    if (!nullToAbsent || merchantPreviousCategoryId != null) {
+      map['merchant_previous_category_id'] = Variable<String>(merchantPreviousCategoryId);
+    }
+    if (!nullToAbsent || undoneAt != null) {
+      map['undone_at'] = Variable<DateTime>(undoneAt);
+    }
+    return map;
+  }
+
+  CategoryChangesCompanion toCompanion(bool nullToAbsent) {
+    return CategoryChangesCompanion(
+      id: Value(id),
+      at: Value(at),
+      action: Value(action),
+      categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
+      merchantId: merchantId == null && nullToAbsent ? const Value.absent() : Value(merchantId),
+      merchantPreviousCategoryId: merchantPreviousCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(merchantPreviousCategoryId),
+      undoneAt: undoneAt == null && nullToAbsent ? const Value.absent() : Value(undoneAt),
+    );
+  }
+
+  factory CategoryChangeRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CategoryChangeRow(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      action: serializer.fromJson<String>(json['action']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      merchantId: serializer.fromJson<int?>(json['merchantId']),
+      merchantPreviousCategoryId: serializer.fromJson<String?>(json['merchantPreviousCategoryId']),
+      undoneAt: serializer.fromJson<DateTime?>(json['undoneAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'action': serializer.toJson<String>(action),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'merchantId': serializer.toJson<int?>(merchantId),
+      'merchantPreviousCategoryId': serializer.toJson<String?>(merchantPreviousCategoryId),
+      'undoneAt': serializer.toJson<DateTime?>(undoneAt),
+    };
+  }
+
+  CategoryChangeRow copyWith({
+    int? id,
+    DateTime? at,
+    String? action,
+    Value<String?> categoryId = const Value.absent(),
+    Value<int?> merchantId = const Value.absent(),
+    Value<String?> merchantPreviousCategoryId = const Value.absent(),
+    Value<DateTime?> undoneAt = const Value.absent(),
+  }) => CategoryChangeRow(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    action: action ?? this.action,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    merchantId: merchantId.present ? merchantId.value : this.merchantId,
+    merchantPreviousCategoryId: merchantPreviousCategoryId.present
+        ? merchantPreviousCategoryId.value
+        : this.merchantPreviousCategoryId,
+    undoneAt: undoneAt.present ? undoneAt.value : this.undoneAt,
+  );
+  CategoryChangeRow copyWithCompanion(CategoryChangesCompanion data) {
+    return CategoryChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      action: data.action.present ? data.action.value : this.action,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      merchantId: data.merchantId.present ? data.merchantId.value : this.merchantId,
+      merchantPreviousCategoryId: data.merchantPreviousCategoryId.present
+          ? data.merchantPreviousCategoryId.value
+          : this.merchantPreviousCategoryId,
+      undoneAt: data.undoneAt.present ? data.undoneAt.value : this.undoneAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryChangeRow(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('merchantId: $merchantId, ')
+          ..write('merchantPreviousCategoryId: $merchantPreviousCategoryId, ')
+          ..write('undoneAt: $undoneAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, at, action, categoryId, merchantId, merchantPreviousCategoryId, undoneAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CategoryChangeRow &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.action == this.action &&
+          other.categoryId == this.categoryId &&
+          other.merchantId == this.merchantId &&
+          other.merchantPreviousCategoryId == this.merchantPreviousCategoryId &&
+          other.undoneAt == this.undoneAt);
+}
+
+class CategoryChangesCompanion extends UpdateCompanion<CategoryChangeRow> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<String> action;
+  final Value<String?> categoryId;
+  final Value<int?> merchantId;
+  final Value<String?> merchantPreviousCategoryId;
+  final Value<DateTime?> undoneAt;
+  const CategoryChangesCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.action = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.merchantId = const Value.absent(),
+    this.merchantPreviousCategoryId = const Value.absent(),
+    this.undoneAt = const Value.absent(),
+  });
+  CategoryChangesCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required String action,
+    this.categoryId = const Value.absent(),
+    this.merchantId = const Value.absent(),
+    this.merchantPreviousCategoryId = const Value.absent(),
+    this.undoneAt = const Value.absent(),
+  }) : at = Value(at),
+       action = Value(action);
+  static Insertable<CategoryChangeRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<String>? action,
+    Expression<String>? categoryId,
+    Expression<int>? merchantId,
+    Expression<String>? merchantPreviousCategoryId,
+    Expression<DateTime>? undoneAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (action != null) 'action': action,
+      if (categoryId != null) 'category_id': categoryId,
+      if (merchantId != null) 'merchant_id': merchantId,
+      if (merchantPreviousCategoryId != null) 'merchant_previous_category_id': merchantPreviousCategoryId,
+      if (undoneAt != null) 'undone_at': undoneAt,
+    });
+  }
+
+  CategoryChangesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<String>? action,
+    Value<String?>? categoryId,
+    Value<int?>? merchantId,
+    Value<String?>? merchantPreviousCategoryId,
+    Value<DateTime?>? undoneAt,
+  }) {
+    return CategoryChangesCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      action: action ?? this.action,
+      categoryId: categoryId ?? this.categoryId,
+      merchantId: merchantId ?? this.merchantId,
+      merchantPreviousCategoryId: merchantPreviousCategoryId ?? this.merchantPreviousCategoryId,
+      undoneAt: undoneAt ?? this.undoneAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (merchantId.present) {
+      map['merchant_id'] = Variable<int>(merchantId.value);
+    }
+    if (merchantPreviousCategoryId.present) {
+      map['merchant_previous_category_id'] = Variable<String>(merchantPreviousCategoryId.value);
+    }
+    if (undoneAt.present) {
+      map['undone_at'] = Variable<DateTime>(undoneAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('merchantId: $merchantId, ')
+          ..write('merchantPreviousCategoryId: $merchantPreviousCategoryId, ')
+          ..write('undoneAt: $undoneAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CategoryChangeLinesTable extends CategoryChangeLines
+    with TableInfo<$CategoryChangeLinesTable, CategoryChangeLineRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoryChangeLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _changeIdMeta = const VerificationMeta('changeId');
+  @override
+  late final GeneratedColumn<int> changeId = GeneratedColumn<int>(
+    'change_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES category_changes (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES transactions (id) ON DELETE CASCADE'),
+  );
+  static const VerificationMeta _previousCategoryIdMeta = const VerificationMeta('previousCategoryId');
+  @override
+  late final GeneratedColumn<String> previousCategoryId = GeneratedColumn<String>(
+    'previous_category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _previousConfidenceMeta = const VerificationMeta('previousConfidence');
+  @override
+  late final GeneratedColumn<String> previousConfidence = GeneratedColumn<String>(
+    'previous_confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousNeedsReviewMeta = const VerificationMeta('previousNeedsReview');
+  @override
+  late final GeneratedColumn<bool> previousNeedsReview = GeneratedColumn<bool>(
+    'previous_needs_review',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("previous_needs_review" IN (0, 1))'),
+  );
+  static const VerificationMeta _previousSplitsMeta = const VerificationMeta('previousSplits');
+  @override
+  late final GeneratedColumn<String> previousSplits = GeneratedColumn<String>(
+    'previous_splits',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta('categoryId');
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta('confidence');
+  @override
+  late final GeneratedColumn<String> confidence = GeneratedColumn<String>(
+    'confidence',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    changeId,
+    transactionId,
+    previousCategoryId,
+    previousConfidence,
+    previousNeedsReview,
+    previousSplits,
+    categoryId,
+    confidence,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'category_change_lines';
+  @override
+  VerificationContext validateIntegrity(Insertable<CategoryChangeLineRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('change_id')) {
+      context.handle(_changeIdMeta, changeId.isAcceptableOrUnknown(data['change_id']!, _changeIdMeta));
+    } else if (isInserting) {
+      context.missing(_changeIdMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(data['transaction_id']!, _transactionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('previous_category_id')) {
+      context.handle(
+        _previousCategoryIdMeta,
+        previousCategoryId.isAcceptableOrUnknown(data['previous_category_id']!, _previousCategoryIdMeta),
+      );
+    }
+    if (data.containsKey('previous_confidence')) {
+      context.handle(
+        _previousConfidenceMeta,
+        previousConfidence.isAcceptableOrUnknown(data['previous_confidence']!, _previousConfidenceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_previousConfidenceMeta);
+    }
+    if (data.containsKey('previous_needs_review')) {
+      context.handle(
+        _previousNeedsReviewMeta,
+        previousNeedsReview.isAcceptableOrUnknown(data['previous_needs_review']!, _previousNeedsReviewMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_previousNeedsReviewMeta);
+    }
+    if (data.containsKey('previous_splits')) {
+      context.handle(
+        _previousSplitsMeta,
+        previousSplits.isAcceptableOrUnknown(data['previous_splits']!, _previousSplitsMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(_categoryIdMeta, categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta));
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(_confidenceMeta, confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta));
+    } else if (isInserting) {
+      context.missing(_confidenceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CategoryChangeLineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoryChangeLineRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      changeId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}change_id'])!,
+      transactionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}transaction_id'])!,
+      previousCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_category_id'],
+      ),
+      previousConfidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_confidence'],
+      )!,
+      previousNeedsReview: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}previous_needs_review'],
+      )!,
+      previousSplits: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}previous_splits']),
+      categoryId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category_id']),
+      confidence: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}confidence'])!,
+    );
+  }
+
+  @override
+  $CategoryChangeLinesTable createAlias(String alias) {
+    return $CategoryChangeLinesTable(attachedDatabase, alias);
+  }
+}
+
+class CategoryChangeLineRow extends DataClass implements Insertable<CategoryChangeLineRow> {
+  final int id;
+  final int changeId;
+  final String transactionId;
+  final String? previousCategoryId;
+  final String previousConfidence;
+  final bool previousNeedsReview;
+
+  /// Splits removed by the change, `[[categoryId, cents], …]` (JSON); null: none.
+  final String? previousSplits;
+  final String? categoryId;
+  final String confidence;
+  const CategoryChangeLineRow({
+    required this.id,
+    required this.changeId,
+    required this.transactionId,
+    this.previousCategoryId,
+    required this.previousConfidence,
+    required this.previousNeedsReview,
+    this.previousSplits,
+    this.categoryId,
+    required this.confidence,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['change_id'] = Variable<int>(changeId);
+    map['transaction_id'] = Variable<String>(transactionId);
+    if (!nullToAbsent || previousCategoryId != null) {
+      map['previous_category_id'] = Variable<String>(previousCategoryId);
+    }
+    map['previous_confidence'] = Variable<String>(previousConfidence);
+    map['previous_needs_review'] = Variable<bool>(previousNeedsReview);
+    if (!nullToAbsent || previousSplits != null) {
+      map['previous_splits'] = Variable<String>(previousSplits);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['confidence'] = Variable<String>(confidence);
+    return map;
+  }
+
+  CategoryChangeLinesCompanion toCompanion(bool nullToAbsent) {
+    return CategoryChangeLinesCompanion(
+      id: Value(id),
+      changeId: Value(changeId),
+      transactionId: Value(transactionId),
+      previousCategoryId: previousCategoryId == null && nullToAbsent ? const Value.absent() : Value(previousCategoryId),
+      previousConfidence: Value(previousConfidence),
+      previousNeedsReview: Value(previousNeedsReview),
+      previousSplits: previousSplits == null && nullToAbsent ? const Value.absent() : Value(previousSplits),
+      categoryId: categoryId == null && nullToAbsent ? const Value.absent() : Value(categoryId),
+      confidence: Value(confidence),
+    );
+  }
+
+  factory CategoryChangeLineRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CategoryChangeLineRow(
+      id: serializer.fromJson<int>(json['id']),
+      changeId: serializer.fromJson<int>(json['changeId']),
+      transactionId: serializer.fromJson<String>(json['transactionId']),
+      previousCategoryId: serializer.fromJson<String?>(json['previousCategoryId']),
+      previousConfidence: serializer.fromJson<String>(json['previousConfidence']),
+      previousNeedsReview: serializer.fromJson<bool>(json['previousNeedsReview']),
+      previousSplits: serializer.fromJson<String?>(json['previousSplits']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      confidence: serializer.fromJson<String>(json['confidence']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'changeId': serializer.toJson<int>(changeId),
+      'transactionId': serializer.toJson<String>(transactionId),
+      'previousCategoryId': serializer.toJson<String?>(previousCategoryId),
+      'previousConfidence': serializer.toJson<String>(previousConfidence),
+      'previousNeedsReview': serializer.toJson<bool>(previousNeedsReview),
+      'previousSplits': serializer.toJson<String?>(previousSplits),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'confidence': serializer.toJson<String>(confidence),
+    };
+  }
+
+  CategoryChangeLineRow copyWith({
+    int? id,
+    int? changeId,
+    String? transactionId,
+    Value<String?> previousCategoryId = const Value.absent(),
+    String? previousConfidence,
+    bool? previousNeedsReview,
+    Value<String?> previousSplits = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    String? confidence,
+  }) => CategoryChangeLineRow(
+    id: id ?? this.id,
+    changeId: changeId ?? this.changeId,
+    transactionId: transactionId ?? this.transactionId,
+    previousCategoryId: previousCategoryId.present ? previousCategoryId.value : this.previousCategoryId,
+    previousConfidence: previousConfidence ?? this.previousConfidence,
+    previousNeedsReview: previousNeedsReview ?? this.previousNeedsReview,
+    previousSplits: previousSplits.present ? previousSplits.value : this.previousSplits,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    confidence: confidence ?? this.confidence,
+  );
+  CategoryChangeLineRow copyWithCompanion(CategoryChangeLinesCompanion data) {
+    return CategoryChangeLineRow(
+      id: data.id.present ? data.id.value : this.id,
+      changeId: data.changeId.present ? data.changeId.value : this.changeId,
+      transactionId: data.transactionId.present ? data.transactionId.value : this.transactionId,
+      previousCategoryId: data.previousCategoryId.present ? data.previousCategoryId.value : this.previousCategoryId,
+      previousConfidence: data.previousConfidence.present ? data.previousConfidence.value : this.previousConfidence,
+      previousNeedsReview: data.previousNeedsReview.present ? data.previousNeedsReview.value : this.previousNeedsReview,
+      previousSplits: data.previousSplits.present ? data.previousSplits.value : this.previousSplits,
+      categoryId: data.categoryId.present ? data.categoryId.value : this.categoryId,
+      confidence: data.confidence.present ? data.confidence.value : this.confidence,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryChangeLineRow(')
+          ..write('id: $id, ')
+          ..write('changeId: $changeId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('previousCategoryId: $previousCategoryId, ')
+          ..write('previousConfidence: $previousConfidence, ')
+          ..write('previousNeedsReview: $previousNeedsReview, ')
+          ..write('previousSplits: $previousSplits, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('confidence: $confidence')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    changeId,
+    transactionId,
+    previousCategoryId,
+    previousConfidence,
+    previousNeedsReview,
+    previousSplits,
+    categoryId,
+    confidence,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CategoryChangeLineRow &&
+          other.id == this.id &&
+          other.changeId == this.changeId &&
+          other.transactionId == this.transactionId &&
+          other.previousCategoryId == this.previousCategoryId &&
+          other.previousConfidence == this.previousConfidence &&
+          other.previousNeedsReview == this.previousNeedsReview &&
+          other.previousSplits == this.previousSplits &&
+          other.categoryId == this.categoryId &&
+          other.confidence == this.confidence);
+}
+
+class CategoryChangeLinesCompanion extends UpdateCompanion<CategoryChangeLineRow> {
+  final Value<int> id;
+  final Value<int> changeId;
+  final Value<String> transactionId;
+  final Value<String?> previousCategoryId;
+  final Value<String> previousConfidence;
+  final Value<bool> previousNeedsReview;
+  final Value<String?> previousSplits;
+  final Value<String?> categoryId;
+  final Value<String> confidence;
+  const CategoryChangeLinesCompanion({
+    this.id = const Value.absent(),
+    this.changeId = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.previousCategoryId = const Value.absent(),
+    this.previousConfidence = const Value.absent(),
+    this.previousNeedsReview = const Value.absent(),
+    this.previousSplits = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.confidence = const Value.absent(),
+  });
+  CategoryChangeLinesCompanion.insert({
+    this.id = const Value.absent(),
+    required int changeId,
+    required String transactionId,
+    this.previousCategoryId = const Value.absent(),
+    required String previousConfidence,
+    required bool previousNeedsReview,
+    this.previousSplits = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    required String confidence,
+  }) : changeId = Value(changeId),
+       transactionId = Value(transactionId),
+       previousConfidence = Value(previousConfidence),
+       previousNeedsReview = Value(previousNeedsReview),
+       confidence = Value(confidence);
+  static Insertable<CategoryChangeLineRow> custom({
+    Expression<int>? id,
+    Expression<int>? changeId,
+    Expression<String>? transactionId,
+    Expression<String>? previousCategoryId,
+    Expression<String>? previousConfidence,
+    Expression<bool>? previousNeedsReview,
+    Expression<String>? previousSplits,
+    Expression<String>? categoryId,
+    Expression<String>? confidence,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (changeId != null) 'change_id': changeId,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (previousCategoryId != null) 'previous_category_id': previousCategoryId,
+      if (previousConfidence != null) 'previous_confidence': previousConfidence,
+      if (previousNeedsReview != null) 'previous_needs_review': previousNeedsReview,
+      if (previousSplits != null) 'previous_splits': previousSplits,
+      if (categoryId != null) 'category_id': categoryId,
+      if (confidence != null) 'confidence': confidence,
+    });
+  }
+
+  CategoryChangeLinesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? changeId,
+    Value<String>? transactionId,
+    Value<String?>? previousCategoryId,
+    Value<String>? previousConfidence,
+    Value<bool>? previousNeedsReview,
+    Value<String?>? previousSplits,
+    Value<String?>? categoryId,
+    Value<String>? confidence,
+  }) {
+    return CategoryChangeLinesCompanion(
+      id: id ?? this.id,
+      changeId: changeId ?? this.changeId,
+      transactionId: transactionId ?? this.transactionId,
+      previousCategoryId: previousCategoryId ?? this.previousCategoryId,
+      previousConfidence: previousConfidence ?? this.previousConfidence,
+      previousNeedsReview: previousNeedsReview ?? this.previousNeedsReview,
+      previousSplits: previousSplits ?? this.previousSplits,
+      categoryId: categoryId ?? this.categoryId,
+      confidence: confidence ?? this.confidence,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (changeId.present) {
+      map['change_id'] = Variable<int>(changeId.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (previousCategoryId.present) {
+      map['previous_category_id'] = Variable<String>(previousCategoryId.value);
+    }
+    if (previousConfidence.present) {
+      map['previous_confidence'] = Variable<String>(previousConfidence.value);
+    }
+    if (previousNeedsReview.present) {
+      map['previous_needs_review'] = Variable<bool>(previousNeedsReview.value);
+    }
+    if (previousSplits.present) {
+      map['previous_splits'] = Variable<String>(previousSplits.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<String>(confidence.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryChangeLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('changeId: $changeId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('previousCategoryId: $previousCategoryId, ')
+          ..write('previousConfidence: $previousConfidence, ')
+          ..write('previousNeedsReview: $previousNeedsReview, ')
+          ..write('previousSplits: $previousSplits, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('confidence: $confidence')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ExpenseDatabase extends GeneratedDatabase {
   _$ExpenseDatabase(QueryExecutor e) : super(e);
   $ExpenseDatabaseManager get managers => $ExpenseDatabaseManager(this);
@@ -4349,6 +5248,8 @@ abstract class _$ExpenseDatabase extends GeneratedDatabase {
   late final $SplitsTable splits = $SplitsTable(this);
   late final $TargetsTable targets = $TargetsTable(this);
   late final $PairedPhonesTable pairedPhones = $PairedPhonesTable(this);
+  late final $CategoryChangesTable categoryChanges = $CategoryChangesTable(this);
+  late final $CategoryChangeLinesTable categoryChangeLines = $CategoryChangeLinesTable(this);
   late final Index accountsRef = Index(
     'accounts_ref',
     'CREATE UNIQUE INDEX accounts_ref ON accounts (institution, ref)',
@@ -4370,6 +5271,8 @@ abstract class _$ExpenseDatabase extends GeneratedDatabase {
     splits,
     targets,
     pairedPhones,
+    categoryChanges,
+    categoryChangeLines,
     accountsRef,
     transactionsAccountDate,
   ];
@@ -4378,6 +5281,14 @@ abstract class _$ExpenseDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('transactions', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('splits', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('category_changes', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('category_change_lines', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('transactions', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('category_change_lines', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -6205,6 +7116,23 @@ final class $$TransactionsTableReferences extends BaseReferences<_$ExpenseDataba
     final cache = $_typedResult.readTableOrNull(_splitsRefsTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$CategoryChangeLinesTable, List<CategoryChangeLineRow>> _categoryChangeLinesRefsTable(
+    _$ExpenseDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.categoryChangeLines,
+    aliasName: 'transactions__id__category_change_lines__transaction_id',
+  );
+
+  $$CategoryChangeLinesTableProcessedTableManager get categoryChangeLinesRefs {
+    final manager = $$CategoryChangeLinesTableTableManager(
+      $_db,
+      $_db.categoryChangeLines,
+    ).filter((f) => f.transactionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_categoryChangeLinesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$TransactionsTableFilterComposer extends Composer<_$ExpenseDatabase, $TransactionsTable> {
@@ -6361,6 +7289,24 @@ class $$TransactionsTableFilterComposer extends Composer<_$ExpenseDatabase, $Tra
           $$SplitsTableFilterComposer(
             $db: $db,
             $table: $db.splits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> categoryChangeLinesRefs(Expression<bool> Function($$CategoryChangeLinesTableFilterComposer f) f) {
+    final $$CategoryChangeLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryChangeLines,
+      getReferencedColumn: (t) => t.transactionId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangeLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.categoryChangeLines,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -6667,6 +7613,26 @@ class $$TransactionsTableAnnotationComposer extends Composer<_$ExpenseDatabase, 
     );
     return f(composer);
   }
+
+  Expression<T> categoryChangeLinesRefs<T extends Object>(
+    Expression<T> Function($$CategoryChangeLinesTableAnnotationComposer a) f,
+  ) {
+    final $$CategoryChangeLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryChangeLines,
+      getReferencedColumn: (t) => t.transactionId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangeLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categoryChangeLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -6682,7 +7648,14 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (Txn, $$TransactionsTableReferences),
           Txn,
-          PrefetchHooks Function({bool accountId, bool merchantId, bool categoryId, bool statementId, bool splitsRefs})
+          PrefetchHooks Function({
+            bool accountId,
+            bool merchantId,
+            bool categoryId,
+            bool statementId,
+            bool splitsRefs,
+            bool categoryChangeLinesRefs,
+          })
         > {
   $$TransactionsTableTableManager(_$ExpenseDatabase db, $TransactionsTable table)
     : super(
@@ -6816,10 +7789,20 @@ class $$TransactionsTableTableManager
               .map((e) => (e.readTable<$TransactionsTable, Txn>(table), $$TransactionsTableReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback:
-              ({accountId = false, merchantId = false, categoryId = false, statementId = false, splitsRefs = false}) {
+              ({
+                accountId = false,
+                merchantId = false,
+                categoryId = false,
+                statementId = false,
+                splitsRefs = false,
+                categoryChangeLinesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [if (splitsRefs) db.splits],
+                  explicitlyWatchedTables: [
+                    if (splitsRefs) db.splits,
+                    if (categoryChangeLinesRefs) db.categoryChangeLines,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -6882,6 +7865,21 @@ class $$TransactionsTableTableManager
                           referencedColumn: 'transaction_id',
                           typedResults: items,
                         ),
+                      if (categoryChangeLinesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Txn,
+                          $TransactionsTable,
+                          CategoryChangeLineRow,
+                          $CategoryChangeLinesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TransactionsTableReferences._categoryChangeLinesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TransactionsTableReferences(db, table, p0).categoryChangeLinesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'transaction_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6902,7 +7900,14 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (Txn, $$TransactionsTableReferences),
       Txn,
-      PrefetchHooks Function({bool accountId, bool merchantId, bool categoryId, bool statementId, bool splitsRefs})
+      PrefetchHooks Function({
+        bool accountId,
+        bool merchantId,
+        bool categoryId,
+        bool statementId,
+        bool splitsRefs,
+        bool categoryChangeLinesRefs,
+      })
     >;
 typedef $$SplitsTableCreateCompanionBuilder = SplitsCompanion Function({
   Value<int> id,
@@ -7631,6 +8636,662 @@ typedef $$PairedPhonesTableProcessedTableManager =
       PairedPhoneRow,
       PrefetchHooks Function()
     >;
+typedef $$CategoryChangesTableCreateCompanionBuilder = CategoryChangesCompanion Function({
+  Value<int> id,
+  required DateTime at,
+  required String action,
+  Value<String?> categoryId,
+  Value<int?> merchantId,
+  Value<String?> merchantPreviousCategoryId,
+  Value<DateTime?> undoneAt,
+});
+typedef $$CategoryChangesTableUpdateCompanionBuilder = CategoryChangesCompanion Function({
+  Value<int> id,
+  Value<DateTime> at,
+  Value<String> action,
+  Value<String?> categoryId,
+  Value<int?> merchantId,
+  Value<String?> merchantPreviousCategoryId,
+  Value<DateTime?> undoneAt,
+});
+
+final class $$CategoryChangesTableReferences
+    extends BaseReferences<_$ExpenseDatabase, $CategoryChangesTable, CategoryChangeRow> {
+  $$CategoryChangesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CategoryChangeLinesTable, List<CategoryChangeLineRow>> _categoryChangeLinesRefsTable(
+    _$ExpenseDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.categoryChangeLines,
+    aliasName: 'category_changes__id__category_change_lines__change_id',
+  );
+
+  $$CategoryChangeLinesTableProcessedTableManager get categoryChangeLinesRefs {
+    final manager = $$CategoryChangeLinesTableTableManager(
+      $_db,
+      $_db.categoryChangeLines,
+    ).filter((f) => f.changeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_categoryChangeLinesRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$CategoryChangesTableFilterComposer extends Composer<_$ExpenseDatabase, $CategoryChangesTable> {
+  $$CategoryChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get at => $composableBuilder(column: $table.at, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get merchantId =>
+      $composableBuilder(column: $table.merchantId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get merchantPreviousCategoryId =>
+      $composableBuilder(column: $table.merchantPreviousCategoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get undoneAt =>
+      $composableBuilder(column: $table.undoneAt, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> categoryChangeLinesRefs(Expression<bool> Function($$CategoryChangeLinesTableFilterComposer f) f) {
+    final $$CategoryChangeLinesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryChangeLines,
+      getReferencedColumn: (t) => t.changeId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangeLinesTableFilterComposer(
+            $db: $db,
+            $table: $db.categoryChangeLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoryChangesTableOrderingComposer extends Composer<_$ExpenseDatabase, $CategoryChangesTable> {
+  $$CategoryChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get merchantId =>
+      $composableBuilder(column: $table.merchantId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get merchantPreviousCategoryId =>
+      $composableBuilder(column: $table.merchantPreviousCategoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get undoneAt =>
+      $composableBuilder(column: $table.undoneAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$CategoryChangesTableAnnotationComposer extends Composer<_$ExpenseDatabase, $CategoryChangesTable> {
+  $$CategoryChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at => $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get action => $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<int> get merchantId => $composableBuilder(column: $table.merchantId, builder: (column) => column);
+
+  GeneratedColumn<String> get merchantPreviousCategoryId =>
+      $composableBuilder(column: $table.merchantPreviousCategoryId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get undoneAt => $composableBuilder(column: $table.undoneAt, builder: (column) => column);
+
+  Expression<T> categoryChangeLinesRefs<T extends Object>(
+    Expression<T> Function($$CategoryChangeLinesTableAnnotationComposer a) f,
+  ) {
+    final $$CategoryChangeLinesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryChangeLines,
+      getReferencedColumn: (t) => t.changeId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangeLinesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categoryChangeLines,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoryChangesTableTableManager
+    extends
+        RootTableManager<
+          _$ExpenseDatabase,
+          $CategoryChangesTable,
+          CategoryChangeRow,
+          $$CategoryChangesTableFilterComposer,
+          $$CategoryChangesTableOrderingComposer,
+          $$CategoryChangesTableAnnotationComposer,
+          $$CategoryChangesTableCreateCompanionBuilder,
+          $$CategoryChangesTableUpdateCompanionBuilder,
+          (CategoryChangeRow, $$CategoryChangesTableReferences),
+          CategoryChangeRow,
+          PrefetchHooks Function({bool categoryChangeLinesRefs})
+        > {
+  $$CategoryChangesTableTableManager(_$ExpenseDatabase db, $CategoryChangesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CategoryChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CategoryChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CategoryChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<int?> merchantId = const Value.absent(),
+                Value<String?> merchantPreviousCategoryId = const Value.absent(),
+                Value<DateTime?> undoneAt = const Value.absent(),
+              }) => CategoryChangesCompanion(
+                id: id,
+                at: at,
+                action: action,
+                categoryId: categoryId,
+                merchantId: merchantId,
+                merchantPreviousCategoryId: merchantPreviousCategoryId,
+                undoneAt: undoneAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required String action,
+                Value<String?> categoryId = const Value.absent(),
+                Value<int?> merchantId = const Value.absent(),
+                Value<String?> merchantPreviousCategoryId = const Value.absent(),
+                Value<DateTime?> undoneAt = const Value.absent(),
+              }) => CategoryChangesCompanion.insert(
+                id: id,
+                at: at,
+                action: action,
+                categoryId: categoryId,
+                merchantId: merchantId,
+                merchantPreviousCategoryId: merchantPreviousCategoryId,
+                undoneAt: undoneAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoryChangesTable, CategoryChangeRow>(table),
+                  $$CategoryChangesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({categoryChangeLinesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (categoryChangeLinesRefs) db.categoryChangeLines],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (categoryChangeLinesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      CategoryChangeRow,
+                      $CategoryChangesTable,
+                      CategoryChangeLineRow,
+                      $CategoryChangeLinesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CategoryChangesTableReferences._categoryChangeLinesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CategoryChangesTableReferences(db, table, p0).categoryChangeLinesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'change_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoryChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ExpenseDatabase,
+      $CategoryChangesTable,
+      CategoryChangeRow,
+      $$CategoryChangesTableFilterComposer,
+      $$CategoryChangesTableOrderingComposer,
+      $$CategoryChangesTableAnnotationComposer,
+      $$CategoryChangesTableCreateCompanionBuilder,
+      $$CategoryChangesTableUpdateCompanionBuilder,
+      (CategoryChangeRow, $$CategoryChangesTableReferences),
+      CategoryChangeRow,
+      PrefetchHooks Function({bool categoryChangeLinesRefs})
+    >;
+typedef $$CategoryChangeLinesTableCreateCompanionBuilder = CategoryChangeLinesCompanion Function({
+  Value<int> id,
+  required int changeId,
+  required String transactionId,
+  Value<String?> previousCategoryId,
+  required String previousConfidence,
+  required bool previousNeedsReview,
+  Value<String?> previousSplits,
+  Value<String?> categoryId,
+  required String confidence,
+});
+typedef $$CategoryChangeLinesTableUpdateCompanionBuilder = CategoryChangeLinesCompanion Function({
+  Value<int> id,
+  Value<int> changeId,
+  Value<String> transactionId,
+  Value<String?> previousCategoryId,
+  Value<String> previousConfidence,
+  Value<bool> previousNeedsReview,
+  Value<String?> previousSplits,
+  Value<String?> categoryId,
+  Value<String> confidence,
+});
+
+final class $$CategoryChangeLinesTableReferences
+    extends BaseReferences<_$ExpenseDatabase, $CategoryChangeLinesTable, CategoryChangeLineRow> {
+  $$CategoryChangeLinesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CategoryChangesTable _changeIdTable(_$ExpenseDatabase db) =>
+      db.categoryChanges.createAlias('category_change_lines__change_id__category_changes__id');
+
+  $$CategoryChangesTableProcessedTableManager get changeId {
+    final $_column = $_itemColumn<int>('change_id')!;
+
+    final manager = $$CategoryChangesTableTableManager(
+      $_db,
+      $_db.categoryChanges,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_changeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static $TransactionsTable _transactionIdTable(_$ExpenseDatabase db) =>
+      db.transactions.createAlias('category_change_lines__transaction_id__transactions__id');
+
+  $$TransactionsTableProcessedTableManager get transactionId {
+    final $_column = $_itemColumn<String>('transaction_id')!;
+
+    final manager = $$TransactionsTableTableManager($_db, $_db.transactions).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_transactionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$CategoryChangeLinesTableFilterComposer extends Composer<_$ExpenseDatabase, $CategoryChangeLinesTable> {
+  $$CategoryChangeLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get previousCategoryId =>
+      $composableBuilder(column: $table.previousCategoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get previousConfidence =>
+      $composableBuilder(column: $table.previousConfidence, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get previousNeedsReview =>
+      $composableBuilder(column: $table.previousNeedsReview, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get previousSplits =>
+      $composableBuilder(column: $table.previousSplits, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get confidence =>
+      $composableBuilder(column: $table.confidence, builder: (column) => ColumnFilters(column));
+
+  $$CategoryChangesTableFilterComposer get changeId {
+    final $$CategoryChangesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.changeId,
+      referencedTable: $db.categoryChanges,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangesTableFilterComposer(
+            $db: $db,
+            $table: $db.categoryChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableFilterComposer get transactionId {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryChangeLinesTableOrderingComposer extends Composer<_$ExpenseDatabase, $CategoryChangeLinesTable> {
+  $$CategoryChangeLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get previousCategoryId =>
+      $composableBuilder(column: $table.previousCategoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get previousConfidence =>
+      $composableBuilder(column: $table.previousConfidence, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get previousNeedsReview =>
+      $composableBuilder(column: $table.previousNeedsReview, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get previousSplits =>
+      $composableBuilder(column: $table.previousSplits, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get categoryId =>
+      $composableBuilder(column: $table.categoryId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get confidence =>
+      $composableBuilder(column: $table.confidence, builder: (column) => ColumnOrderings(column));
+
+  $$CategoryChangesTableOrderingComposer get changeId {
+    final $$CategoryChangesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.changeId,
+      referencedTable: $db.categoryChanges,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categoryChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableOrderingComposer get transactionId {
+    final $$TransactionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TransactionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryChangeLinesTableAnnotationComposer extends Composer<_$ExpenseDatabase, $CategoryChangeLinesTable> {
+  $$CategoryChangeLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get previousCategoryId =>
+      $composableBuilder(column: $table.previousCategoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get previousConfidence =>
+      $composableBuilder(column: $table.previousConfidence, builder: (column) => column);
+
+  GeneratedColumn<bool> get previousNeedsReview =>
+      $composableBuilder(column: $table.previousNeedsReview, builder: (column) => column);
+
+  GeneratedColumn<String> get previousSplits =>
+      $composableBuilder(column: $table.previousSplits, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(column: $table.categoryId, builder: (column) => column);
+
+  GeneratedColumn<String> get confidence => $composableBuilder(column: $table.confidence, builder: (column) => column);
+
+  $$CategoryChangesTableAnnotationComposer get changeId {
+    final $$CategoryChangesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.changeId,
+      referencedTable: $db.categoryChanges,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CategoryChangesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categoryChanges,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TransactionsTableAnnotationComposer get transactionId {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.transactionId,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CategoryChangeLinesTableTableManager
+    extends
+        RootTableManager<
+          _$ExpenseDatabase,
+          $CategoryChangeLinesTable,
+          CategoryChangeLineRow,
+          $$CategoryChangeLinesTableFilterComposer,
+          $$CategoryChangeLinesTableOrderingComposer,
+          $$CategoryChangeLinesTableAnnotationComposer,
+          $$CategoryChangeLinesTableCreateCompanionBuilder,
+          $$CategoryChangeLinesTableUpdateCompanionBuilder,
+          (CategoryChangeLineRow, $$CategoryChangeLinesTableReferences),
+          CategoryChangeLineRow,
+          PrefetchHooks Function({bool changeId, bool transactionId})
+        > {
+  $$CategoryChangeLinesTableTableManager(_$ExpenseDatabase db, $CategoryChangeLinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$CategoryChangeLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$CategoryChangeLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$CategoryChangeLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> changeId = const Value.absent(),
+                Value<String> transactionId = const Value.absent(),
+                Value<String?> previousCategoryId = const Value.absent(),
+                Value<String> previousConfidence = const Value.absent(),
+                Value<bool> previousNeedsReview = const Value.absent(),
+                Value<String?> previousSplits = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String> confidence = const Value.absent(),
+              }) => CategoryChangeLinesCompanion(
+                id: id,
+                changeId: changeId,
+                transactionId: transactionId,
+                previousCategoryId: previousCategoryId,
+                previousConfidence: previousConfidence,
+                previousNeedsReview: previousNeedsReview,
+                previousSplits: previousSplits,
+                categoryId: categoryId,
+                confidence: confidence,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int changeId,
+                required String transactionId,
+                Value<String?> previousCategoryId = const Value.absent(),
+                required String previousConfidence,
+                required bool previousNeedsReview,
+                Value<String?> previousSplits = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                required String confidence,
+              }) => CategoryChangeLinesCompanion.insert(
+                id: id,
+                changeId: changeId,
+                transactionId: transactionId,
+                previousCategoryId: previousCategoryId,
+                previousConfidence: previousConfidence,
+                previousNeedsReview: previousNeedsReview,
+                previousSplits: previousSplits,
+                categoryId: categoryId,
+                confidence: confidence,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoryChangeLinesTable, CategoryChangeLineRow>(table),
+                  $$CategoryChangeLinesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({changeId = false, transactionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (changeId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.changeId,
+                        referencedTable: $$CategoryChangeLinesTableReferences._changeIdTable(db),
+                        referencedColumn: $$CategoryChangeLinesTableReferences._changeIdTable(db).id,
+                      ) as T;
+                    }
+                    if (transactionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.transactionId,
+                        referencedTable: $$CategoryChangeLinesTableReferences._transactionIdTable(db),
+                        referencedColumn: $$CategoryChangeLinesTableReferences._transactionIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoryChangeLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ExpenseDatabase,
+      $CategoryChangeLinesTable,
+      CategoryChangeLineRow,
+      $$CategoryChangeLinesTableFilterComposer,
+      $$CategoryChangeLinesTableOrderingComposer,
+      $$CategoryChangeLinesTableAnnotationComposer,
+      $$CategoryChangeLinesTableCreateCompanionBuilder,
+      $$CategoryChangeLinesTableUpdateCompanionBuilder,
+      (CategoryChangeLineRow, $$CategoryChangeLinesTableReferences),
+      CategoryChangeLineRow,
+      PrefetchHooks Function({bool changeId, bool transactionId})
+    >;
 
 class $ExpenseDatabaseManager {
   final _$ExpenseDatabase _db;
@@ -7644,4 +9305,8 @@ class $ExpenseDatabaseManager {
   $$SplitsTableTableManager get splits => $$SplitsTableTableManager(_db, _db.splits);
   $$TargetsTableTableManager get targets => $$TargetsTableTableManager(_db, _db.targets);
   $$PairedPhonesTableTableManager get pairedPhones => $$PairedPhonesTableTableManager(_db, _db.pairedPhones);
+  $$CategoryChangesTableTableManager get categoryChanges =>
+      $$CategoryChangesTableTableManager(_db, _db.categoryChanges);
+  $$CategoryChangeLinesTableTableManager get categoryChangeLines =>
+      $$CategoryChangeLinesTableTableManager(_db, _db.categoryChangeLines);
 }

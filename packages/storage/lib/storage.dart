@@ -3,6 +3,7 @@ library;
 
 export 'src/backup.dart';
 export 'src/categories_transfer.dart';
+export 'src/category_history.dart' show CategoryChange, categoryHistoryKept;
 export 'src/database.dart';
 export 'src/dev_copy.dart';
 export 'src/encryption.dart';

@@ -10,6 +10,7 @@ import '../style.dart';
 import '../widgets/category_chip.dart';
 import '../widgets/category_picker.dart';
 import '../widgets/keyed_stream.dart';
+import '../widgets/recent_changes.dart';
 
 enum ReviewSort { date, amount, merchant }
 
@@ -36,8 +37,36 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final scope = context.watch<AppState>().scope;
-    final repo = context.read<ExpenseRepository>();
     if (scope == null) return Center(child: Text(l.noData));
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= _sidePanelWidth;
+        final queue = _queue(context, scope, showHistoryButton: !wide);
+        if (!wide) return queue;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: queue),
+            const VerticalDivider(width: 1),
+            const SizedBox(width: 340, child: RecentChanges()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// From this width the history of category choices sits beside the queue;
+  /// below, a button opens it.
+  static const _sidePanelWidth = 1000.0;
+
+  Widget _queue(BuildContext context, Scope scope, {required bool showHistoryButton}) {
+    final l = AppLocalizations.of(context);
+    final repo = context.read<ExpenseRepository>();
+    final historyButton = TextButton.icon(
+      onPressed: () => showRecentChanges(context),
+      icon: const Icon(Icons.history),
+      label: Text(l.recentChanges),
+    );
     return KeyedStreamBuilder<List<TxnView>>(
       streamKey: scope,
       stream: () => repo.watchTransactions(TxnFilter(scope: scope, onlyReview: true)),
@@ -51,6 +80,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 const Icon(Icons.task_alt, size: 48),
                 const SizedBox(height: 12),
                 Text(l.reviewEmpty, style: Theme.of(context).textTheme.titleMedium),
+                if (showHistoryButton) ...[const SizedBox(height: 12), historyButton],
               ],
             ),
           );
@@ -94,6 +124,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     icon: const Icon(Icons.checklist),
                     label: Text(l.selectUnder(money(context, _small, currency))),
                   ),
+                  if (showHistoryButton) historyButton,
                   if (selected.isNotEmpty) ...[
                     InputChip(
                       label: Text(l.selectedCount(selected.length)),

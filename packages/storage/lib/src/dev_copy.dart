@@ -360,6 +360,10 @@ class _Anonymizer {
     _rules();
     db.execute('UPDATE targets SET amount = CAST(round(amount * ?) AS INTEGER)', [factor]);
     _userCategories();
+    // The history of category choices holds unscaled split amounts: dropped.
+    for (final table in const ['category_change_lines', 'category_changes']) {
+      if (_tables(db).contains(table)) db.execute('DELETE FROM $table');
+    }
     return _counts;
   }
 

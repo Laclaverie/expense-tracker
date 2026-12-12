@@ -1627,4 +1627,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phonePreparing => 'Préparation de la copie pour le téléphone…';
+
+  @override
+  String get recentChanges => 'Récemment classées';
+
+  @override
+  String get recentChangesEmpty => 'Vos choix de catégorie apparaîtront ici, avec un bouton pour les annuler.';
+
+  @override
+  String changeConfirmed(String category) {
+    return 'Suggestion acceptée : $category';
+  }
+
+  @override
+  String changeWas(String category) {
+    return 'avant : $category';
+  }
+
+  @override
+  String changeMoreLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count autres lignes',
+      one: '+1 autre ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeRemembered => 'toujours pour ce marchand';
+
+  @override
+  String undoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transactions remises comme avant',
+      one: '1 transaction remise comme avant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get undoneNone => 'Rien à annuler : ces transactions ont été modifiées depuis.';
+
+  @override
+  String get searchRules => 'Rechercher une règle ou un marchand';
+
+  @override
+  String get noMatch => 'Aucun résultat';
 }

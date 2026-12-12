@@ -151,6 +151,25 @@ void main() {
         expect(find.text('1 transaction updated'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
+        // The choice is in "Recently categorized" (beside the queue, or behind a button) and undone from there.
+        if (find.byType(Dialog).evaluate().isEmpty && find.text('Recently categorized').evaluate().length == 1) {
+          final button = find.widgetWithText(TextButton, 'Recently categorized');
+          if (button.evaluate().isNotEmpty) {
+            await tester.tap(button);
+            await settle();
+          }
+        }
+        expect(find.textContaining('was: '), findsOneWidget);
+        await tester.tap(find.widgetWithText(TextButton, 'Undo').first);
+        await settle();
+        expect(find.text('1 transaction back as it was'), findsOneWidget);
+        expect(find.textContaining('was: '), findsNothing);
+        if (find.byType(Dialog).evaluate().isNotEmpty) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await settle();
+        }
+        expect(tester.takeException(), isNull);
+
         await open('Statistics');
         for (final tab in ['Trends', 'Categories', 'Merchants', 'Compare', 'Balances', 'Recurring']) {
           await open(tab);

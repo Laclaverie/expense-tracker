@@ -2659,6 +2659,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing the copy for the phone…'**
   String get phonePreparing;
+
+  /// No description provided for @recentChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently categorized'**
+  String get recentChanges;
+
+  /// No description provided for @recentChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your category choices show up here, with a button to undo them.'**
+  String get recentChangesEmpty;
+
+  /// No description provided for @changeConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion accepted: {category}'**
+  String changeConfirmed(String category);
+
+  /// No description provided for @changeWas.
+  ///
+  /// In en, this message translates to:
+  /// **'was: {category}'**
+  String changeWas(String category);
+
+  /// No description provided for @changeMoreLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 other line} other{+{count} other lines}}'**
+  String changeMoreLines(int count);
+
+  /// No description provided for @changeRemembered.
+  ///
+  /// In en, this message translates to:
+  /// **'always for this merchant'**
+  String get changeRemembered;
+
+  /// No description provided for @undoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction back as it was} other{{count} transactions back as they were}}'**
+  String undoneCount(int count);
+
+  /// No description provided for @undoneNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to undo: these transactions were changed since.'**
+  String get undoneNone;
+
+  /// No description provided for @searchRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a rule or a merchant'**
+  String get searchRules;
+
+  /// No description provided for @noMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get noMatch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
