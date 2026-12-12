@@ -29,8 +29,7 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 - Banks: Desjardins — PDF (account statement, Odyssée Mastercard original and October 2026 layouts) and
   the AccèsD CSV export (account, card; preferred source, last 18 months). Same days from a PDF and a CSV
   count once (B30, schema v8). Export guide per bank (`exportGuide`), pointed to after PDF imports.
-  LCL — current-account CSV export (`banks/lcl`, EUR, opening + closing balance checked; no PDF, no export
-  guide yet).
+  LCL — current-account CSV export (`banks/lcl`, EUR, opening + closing balance checked, export guide; no PDF).
 - Database encrypted with the owner's password (B11, `storage/encryption.dart`, `screens/unlock.dart`). Lock
   button and "Changer de fichier" on the password screen open other database files, each with its own password
   (`database_list.dart`: paths in `databases.json`, never a password; `widgets/database_chooser.dart`).

@@ -32,6 +32,30 @@ class LclImporter extends BankImporter {
   @override
   List<LineRule> get lineRules => lclCsvRules;
 
+  // No official LCL help page; written from the owner's export (December 2026).
+  @override
+  ExportGuide get exportGuide => const ExportGuide(
+    fileType: 'csv',
+    stepsFr: [
+      'Connectez-vous à votre espace LCL sur un ordinateur (lcl.fr).',
+      "Ouvrez votre compte courant et affichez l'historique des opérations.",
+      "Exportez l'historique au format CSV (pas OFX), sur la période la plus longue proposée.",
+      'Glissez le fichier téléchargé ici, sur la page Importer.',
+    ],
+    stepsEn: [
+      'Sign in to your LCL space on a computer (lcl.fr).',
+      'Open your current account and show the transaction history.',
+      'Export the history as CSV (not OFX), over the longest period offered.',
+      'Drop the downloaded file here, on the Import page.',
+    ],
+    notesFr:
+        'Le fichier CSV porte le solde du premier et du dernier jour : il est vérifié à l’import. Téléchargez de '
+        'nouveau quand vous voulez : les lignes déjà importées sont reconnues.',
+    notesEn:
+        'The CSV file carries the balance of its first and last day: it is checked on import. Download again '
+        'whenever you like: lines already imported are recognized.',
+  );
+
   @override
   String? detect(StatementInput input) => switch (input) {
     TextInput() when isLclCsv(input) => account.id,
