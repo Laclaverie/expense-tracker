@@ -168,14 +168,54 @@ Still unnamed (warnings): the CSV wording of RA (pre-authorized debits), some DI
 - Measured on 18 months against the PDFs: every account line found in the PDFs on the same date and amount;
   card 465 of 467 (2 lines outside the statements held).
 
-## 3. LCL (later)
+## 3. LCL CSV export (current account)
 
-Deferred: Desjardins first. LCL provides **PDF statements**, so it gets a plug-in built on the same
-architecture (detect → coordinates → parse → validate), following [doc 10](10-adding-a-bank.md). Need sample
-statements when work starts. Other banks get their own section here when their plug-in is added.
+Plug-in `packages/banks/lib/src/lcl/`, format `lcl-account`, EUR. Written in December 2026 from the masked shape
+of a real two-year export (`banks:shape`), checked with `banks:check` (VALID, no unknown line). PDF statements:
+not read yet. The OFX export has the same lines plus a `FITID` (a hash of the line) and no opening balance: the
+CSV, which checks itself, is the one read (generic OFX reader: B29).
 
-Formats to expect: `DD/MM/YYYY` or `DD/MM`, `1 234,56`, debit/credit columns, `CB <MERCHANT> DD/MM` prefixes
-(card payment date embedded in label), `PRLV SEPA` (direct debit), `VIR` (transfer), `RETRAIT DAB` (ATM).
+### Structure
+
+File `T_cpte_<agency>_<account>_du_<DD-MM-YYYY>_au_<DD-MM-YYYY>.csv`, no header, `;`, one account, days oldest
+first.
+
+```
+01/09/2026;1000,00;;01234 012345A                                  ← opening balance (4 columns)
+02/09/2026;-12,3;Carte;;CB  ACME CORP        31/08/26;;9;Divers      ← card purchase
+03/09/2026;2000;Virement;;;VIREMENT ACME CORP;;                      ← money in: description in column 6
+06/09/2026;-60,00;Retrait DAB;;;CB RETRAIT DU 05/09/26 ACME;;Liquide ← ATM withdrawal, also column 6
+30/09/2026;1734,77;;01234 012345A                                  ← closing balance
+```
+
+| Col | Content |
+|-----|---------|
+| 1 | booking date `DD/MM/YYYY` |
+| 2 | amount, decimal comma, 0–2 decimals (`-12,3`, `40`), money out < 0, no thousands separator |
+| 3 | `Virement`, `Carte`, `Prélèvement`, `Retrait DAB` or empty (not reliable: card fees are `Virement`) |
+| 4 | empty |
+| 5 / 6 | description: exactly one filled (5 mostly money out, 6 mostly money in, but also withdrawals and card refunds) |
+| 7 / 8 | LCL's category (`9` / `Divers`, `Liquide`): ignored |
+
+### Descriptions → kind
+
+| Starts with | Kind |
+|-------------|------|
+| `CB RETRAIT DU <date> <place>` | transfer → cash wallet (EUR) |
+| `CB  <merchant 16 chars> DD/MM/YY` | expense, refund when money in; purchase date = `date`, column 1 = `postedDate` |
+| `COTISATION MENSUELLE CARTE`, `ASSURANCE MOYEN DE PAIEMENT`, `TENUE DE COMPTE`, `FORFAIT …` | fee |
+| `LCL CREDIT …` (money in) | refund of bank fees |
+| `VIRMT DE SOLDE COMPTE LCL` | transfer (closed account's balance) |
+| `VIR SEPA IMPOTS` | expense, taxes |
+| `PRLV SEPA <creditor>` | expense (refund when money in) |
+| `VIR INST Wero <person>` | people: sent / reimbursements |
+| other `VIR SEPA`, `VIR INST`, `VIR.PERMANENT`, `VIREMENT` | expense (out) / income (in), no category: person, business or own account elsewhere |
+
+### Validation
+
+Opening balance + every line = closing balance (one check). A line with another column count, both or no
+descriptions, a date outside the balance lines or two account numbers refuses the file. No transaction id: two
+identical lines (same day, amount, text) are kept apart by their occurrence number in the fingerprint.
 
 ## 4. Import pipeline
 

@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:banks/desjardins.dart';
+import 'package:banks/lcl.dart';
 import 'package:banks/plugin.dart' show TextInput;
 import 'package:pdf_words/pdf_words.dart';
 import 'package:storage/storage.dart';
@@ -567,5 +568,23 @@ void main() {
     expect(await repo.watchCoverage(scopes.first.withAccount(share.id)).first, isEmpty);
     final statements = await db.select(db.statements).get();
     expect(statements.where((s) => s.coversSincePrevious).map((s) => s.format).toSet(), {'desjardins-card'});
+  });
+
+  test("an ATM withdrawal credits the cash wallet of the account's currency", () async {
+    // Made-up LCL export (EUR): opening 100,00 - 20,00 withdrawn = 80,00.
+    const csv = '''
+01/09/2026;100,00;;01234 012345A
+02/09/2026;-20;Retrait DAB;;;CB RETRAIT DU 01/09/26 ACME;;Liquide
+30/09/2026;80,00;;01234 012345A
+''';
+    final s = const LclImporter().read(const TextInput('x.csv', csv, fileType: 'csv'));
+    expect(s.failedChecks, isEmpty);
+    await importer.importStatement(s, fileHash: 'lcl', fileName: 'x.csv');
+    final accounts = await db.select(db.accounts).get();
+    expect(accounts.map((a) => a.ref), isNot(contains('cash-CAD')));
+    final cash = accounts.singleWhere((a) => a.ref == 'cash-EUR');
+    expect(cash.currency, 'EUR');
+    final lines = await (db.select(db.transactions)..where((t) => t.accountId.equals(cash.id))).get();
+    expect(lines.single.amount, 2000);
   });
 }

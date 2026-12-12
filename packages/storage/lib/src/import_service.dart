@@ -206,7 +206,8 @@ class ImportService {
             );
         added++;
         if (line.categoryHint == 'excluded.cash_withdrawal') {
-          await _creditCashWallet(line, id, fingerprint, statementId, now);
+          final currency = s.accounts.firstWhere((a) => a.ref == line.accountRef).currency;
+          await _creditCashWallet(line, currency, id, fingerprint, statementId, now);
         }
       }
       await (db.update(
@@ -487,14 +488,16 @@ class ImportService {
 
   /// ATM withdrawal: the same amount arrives in the cash wallet of that
   /// currency, both sides linked as one transfer.
+  /// Credits the [currency] cash wallet (the withdrawing account's currency).
   Future<void> _creditCashWallet(
     ImportedLine line,
+    String currency,
     String withdrawalId,
     String fingerprint,
     int statementId,
     DateTime now,
   ) async {
-    final wallet = await cashWallet('CAD');
+    final wallet = await cashWallet(currency);
     final group = _uuid.v4();
     await (db.update(
       db.transactions,

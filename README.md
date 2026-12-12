@@ -44,6 +44,7 @@ it and run `expense_desktop.exe`.
 | Bank | What it reads |
 |------|---------------|
 | Desjardins (Canada) | Accounts (checking, savings, TFSA) and Odyssée Mastercard: the CSV download of AccèsD (last 18 months), and the monthly PDF statements for older months |
+| LCL (France) | Current account: the CSV download of its transactions |
 
 **Your bank isn't there?** In the app: **Importer → "Ma banque ou ma carte n'est pas dans la liste"**. It makes a
 masked copy of a few of your files (letters become X, numbers 9) to send to whoever adds your bank. Your name,
