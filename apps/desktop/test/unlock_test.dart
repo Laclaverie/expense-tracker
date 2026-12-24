@@ -96,6 +96,37 @@ void main() {
     expect(unlocked, password);
   });
 
+  // A build with the wrong Flutter regenerated app_localizations.dart with the old
+  // flutter_localizations delegates: material_ui found no French MaterialLocalizations and the
+  // password field became a grey box in French only (English falls back to a default).
+  for (final state in DatabaseFileState.values) {
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('the password screen builds in ${locale.languageCode} (${state.name})', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: UnlockScreen(
+              state: state,
+              prepare: (_) async => UnlockOutcome.ok,
+              onUnlocked: (_, _) async {},
+              header: const Text('header'),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TextField), findsWidgets);
+        final context = tester.element(find.byType(TextField).first);
+        expect(
+          MaterialLocalizations.of(context),
+          isNot(isA<DefaultMaterialLocalizations>()),
+          reason: 'material_ui localizations for ${locale.languageCode}, not the English fallback',
+        );
+      });
+    }
+  }
+
   testWidgets('the password is hidden until the eye is clicked', (tester) async {
     await tester.pumpWidget(
       app(

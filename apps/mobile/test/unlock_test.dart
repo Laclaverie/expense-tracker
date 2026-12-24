@@ -59,6 +59,26 @@ void main() {
     }
   });
 
+  // A build with the wrong Flutter regenerated app_localizations.dart with the old
+  // flutter_localizations delegates: material_ui found no French MaterialLocalizations and the
+  // desktop's password field became a grey box in French only.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('a text field builds in ${locale.languageCode}', (tester) async {
+      await tester.pumpWidget(
+        phoneMaterialApp(
+          locale: locale,
+          home: const Scaffold(body: TextField()),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        MaterialLocalizations.of(tester.element(find.byType(TextField))),
+        isNot(isA<DefaultMaterialLocalizations>()),
+        reason: 'material_ui localizations for ${locale.languageCode}, not the English fallback',
+      );
+    });
+  }
+
   testWidgets('wrong password shows an error, right one opens Home', (tester) async {
     await tester.runAsync(() => makeDatabase(store.database, 'right-pass'));
     store.previous.writeAsBytesSync([1, 2, 3]);

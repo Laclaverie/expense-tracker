@@ -87,8 +87,10 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 
 - Flutter version pinned in `.flutter-version`; `setup.bat` / `tools\setup.ps1` install it (and Git, VS C++ tools,
   developer mode) for non-programmers, `tools\env.bat` finds it for the .bat files. Its own copy
-  (`%LOCALAPPDATA%\expense-tracker\flutter`, only on machines without Flutter) follows `.flutter-version` when it
-  changes; a Flutter already on PATH is left alone, with a warning if its version differs. Never hardcode a machine path
+  (`%LOCALAPPDATA%\expense-tracker\flutter`, on machines without the pinned Flutter on PATH) follows
+  `.flutter-version` when it changes; a Flutter already on PATH is left alone. The app pubspecs require the same
+  Flutter (`environment: flutter: ">=3.50.3"`, bump it with `.flutter-version`): an older one built a broken app
+  (regenerated `app_localizations.dart` with old delegates → grey password field in French). Never hardcode a machine path
   in a tracked file. Dart pub **workspace** — `dart pub get` at the root.
 - Tests: `test-all.bat` / `tools\test-all.ps1` runs format check, `analyze --fatal-infos` and every test; CI
   (`.github/workflows/ci.yml`) runs the same on pushes to `main` and pull requests (last commit only, older run cancelled, docs-only
