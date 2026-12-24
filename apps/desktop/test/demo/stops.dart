@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:core/core.dart' show defaultCategories;
 import 'package:expense_desktop/l10n/app_localizations.dart';
 import 'package:expense_desktop/screens/import_screen.dart';
-import 'package:flutter/material.dart' show EditableText, Icons;
+import 'package:material_ui/material_ui.dart' show EditableText, Icons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

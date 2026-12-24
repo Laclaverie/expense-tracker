@@ -3,7 +3,7 @@ import 'dart:isolate';
 
 import 'package:banks/banks.dart' show banks;
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:storage/storage.dart';
 
 import '../l10n/app_localizations.dart';

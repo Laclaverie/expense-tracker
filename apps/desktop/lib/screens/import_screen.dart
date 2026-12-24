@@ -2,7 +2,7 @@ import 'package:banks/banks.dart' show BankImporter, bankFor, banks, statementFi
 import 'package:core/core.dart' show AccountType, DayRange, MonthCoverage, monthCoverage;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';

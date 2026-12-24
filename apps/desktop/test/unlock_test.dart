@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:expense_desktop/l10n/app_localizations.dart';
 import 'package:expense_desktop/screens/unlock.dart';
 import 'package:expense_desktop/widgets/backup_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';
@@ -95,6 +95,37 @@ void main() {
     expect(calls, [password]);
     expect(unlocked, password);
   });
+
+  // A build with the wrong Flutter regenerated app_localizations.dart with the old
+  // flutter_localizations delegates: material_ui found no French MaterialLocalizations and the
+  // password field became a grey box in French only (English falls back to a default).
+  for (final state in DatabaseFileState.values) {
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('the password screen builds in ${locale.languageCode} (${state.name})', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: UnlockScreen(
+              state: state,
+              prepare: (_) async => UnlockOutcome.ok,
+              onUnlocked: (_, _) async {},
+              header: const Text('header'),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TextField), findsWidgets);
+        final context = tester.element(find.byType(TextField).first);
+        expect(
+          MaterialLocalizations.of(context),
+          isNot(isA<DefaultMaterialLocalizations>()),
+          reason: 'material_ui localizations for ${locale.languageCode}, not the English fallback',
+        );
+      });
+    }
+  }
 
   testWidgets('the password is hidden until the eye is clicked', (tester) async {
     await tester.pumpWidget(

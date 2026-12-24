@@ -8,7 +8,7 @@ import 'package:expense_mobile/main.dart';
 import 'package:expense_mobile/phone_store.dart';
 import 'package:expense_mobile/screens/pair.dart';
 import 'package:expense_mobile/session.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storage/storage.dart';
 import 'package:sync/sync.dart';
@@ -58,6 +58,26 @@ void main() {
       // Best effort.
     }
   });
+
+  // A build with the wrong Flutter regenerated app_localizations.dart with the old
+  // flutter_localizations delegates: material_ui found no French MaterialLocalizations and the
+  // desktop's password field became a grey box in French only.
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('a text field builds in ${locale.languageCode}', (tester) async {
+      await tester.pumpWidget(
+        phoneMaterialApp(
+          locale: locale,
+          home: const Scaffold(body: TextField()),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        MaterialLocalizations.of(tester.element(find.byType(TextField))),
+        isNot(isA<DefaultMaterialLocalizations>()),
+        reason: 'material_ui localizations for ${locale.languageCode}, not the English fallback',
+      );
+    });
+  }
 
   testWidgets('wrong password shows an error, right one opens Home', (tester) async {
     await tester.runAsync(() => makeDatabase(store.database, 'right-pass'));

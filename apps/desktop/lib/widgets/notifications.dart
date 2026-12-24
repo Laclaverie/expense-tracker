@@ -1,6 +1,6 @@
 import 'package:banks/banks.dart' show bankFor;
 import 'package:core/core.dart' show appNow, Anomaly, AnomalyKind, DueStatement, detectAnomalies, dueStatements;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';

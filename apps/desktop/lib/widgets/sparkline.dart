@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tiny trend line: monthly values, last point marked. No axes.
 class Sparkline extends StatelessWidget {

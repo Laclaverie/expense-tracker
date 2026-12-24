@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:core/core.dart' show CategoryClassifier;
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';
 
@@ -183,12 +182,7 @@ class ExpenseApp extends StatelessWidget {
       darkTheme: appTheme(Brightness.dark),
       locale: context.watch<AppState>().locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: const Shell(),
     );
   }

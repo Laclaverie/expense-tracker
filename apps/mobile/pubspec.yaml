@@ -6,6 +6,8 @@ resolution: workspace
 
 environment:
   sdk: ^3.13.0
+  # Same as .flutter-version: an older Flutter regenerates code that breaks the app (grey password field).
+  flutter: ">=3.50.3"
 
 dependencies:
   flutter:
@@ -22,6 +24,7 @@ dependencies:
   path_provider: ^2.1.6
   provider: ^6.1.5+1
   intl: ^0.20.3
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

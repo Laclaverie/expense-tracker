@@ -8,7 +8,7 @@ import 'package:expense_mobile/main.dart';
 import 'package:expense_mobile/phone_store.dart';
 import 'package:expense_mobile/screens/stats.dart';
 import 'package:expense_mobile/screens/stats/categories.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storage/storage.dart';
 

@@ -94,23 +94,31 @@ if ($ownFlutter -and (& git -C $flutterDir describe --tags --exact-match 2>$null
     if ($LASTEXITCODE -ne 0) { throw 'git checkout flutter failed' }
     & (Join-Path $flutterBin 'flutter.bat') precache --windows
   }
-} elseif (-not $ownFlutter -and (Has flutter)) {
-  # Someone's own Flutter, on PATH: never changed here, only flagged when it isn't the pinned version
-  # and no pinned one is further down PATH (tools\env.bat puts that one first).
+}
+# Someone's own Flutter, on PATH, is never changed here. When it isn't the pinned version and no pinned
+# one is further down PATH, the project gets its own copy (tools\env.bat puts it first): a build with
+# another version can succeed and still be broken (generated code differs: the password screen was a
+# grey box in French).
+$otherFlutter = $false
+if (-not $ownFlutter -and (Has flutter)) {
   $other = Flutter-Version (Split-Path (Get-Command flutter).Source)
   $pinned = & (Join-Path $PSScriptRoot 'find-flutter.ps1')
-  if ($other -and $other -ne $version -and -not $pinned) {
-    Write-Warning ("Flutter $other est sur le PATH, le projet utilise $version : la construction peut échouer. / " +
-      "Flutter $other is on PATH, the project uses ${version}: building may fail.")
-  }
+  $otherFlutter = $other -and $other -ne $version -and -not $pinned
 }
-if (-not (Has flutter) -and -not $ownFlutter) {
+if ((-not (Has flutter) -or $otherFlutter) -and -not $ownFlutter) {
   $missing += "Flutter $version"
   if (-not $DryRun) {
     Step "Téléchargement de Flutter $version (environ 1 Go)" "Downloading Flutter $version (about 1 GB)"
     New-Item -ItemType Directory -Force (Split-Path $flutterDir) | Out-Null
     & git clone --depth 1 --branch $version https://github.com/flutter/flutter.git $flutterDir
     if ($LASTEXITCODE -ne 0) { throw 'git clone flutter failed' }
+    if ($otherFlutter) {
+      # Its first run writes the version file tools\find-flutter.ps1 reads; it stays off the user's PATH.
+      Step 'Préparation de Flutter (premier lancement)' 'Preparing Flutter (first run)'
+      $ownFlutterBat = Join-Path $flutterBin 'flutter.bat'
+      & $ownFlutterBat --disable-analytics | Out-Null
+      & $ownFlutterBat precache --windows
+    }
   }
 }
 if (-not $DryRun -and -not (Has flutter) -and (Test-Path (Join-Path $flutterBin 'flutter.bat'))) {
