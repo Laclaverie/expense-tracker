@@ -1,6 +1,7 @@
 # Desktop scenarios — design
 
-Date: 2026-12-30. Status: approach approved in conversation, awaiting spec review.
+Date: 2026-12-30. Status: approved by the owner, with one change: scenarios run before each push,
+never on the GitHub runner.
 
 ## Why
 
@@ -14,7 +15,7 @@ without screen coordinates.
 
 - An editing flow that shows a wrong value, or saves on Cancel, fails a test before the build.
 - A scenario reads like what a person does, and is written in a few lines.
-- Every scenario runs in `tools\test-all.ps1` and on pull requests, without a window.
+- Every scenario runs before a push from the developer's machine, without a window. Never on the GitHub runner.
 - The same scenarios can run on the real Windows app before a release.
 - A UI bug or feature starts with a failing scenario.
 
@@ -101,13 +102,28 @@ database file.
 - Same scenario bodies; only the setup differs (real time instead of test time, encrypted temporary file with the
   public demo password). The driver hides that difference.
 - One more scenario, only here: start on the password screen, a wrong password is refused, the right one opens.
-- Run by hand before `package-desktop.bat` and releases. Not in CI at first: it needs a Windows build and a screen.
+- Run by hand before `package-desktop.bat` and releases: too slow for each push. Never on GitHub.
 - It must refuse the real database folder, and stop only the app it started.
 
 **First step of this part is a trial:** one scenario running this way on this machine, with the owner's own release
-app open. If `integration_test` cannot do it, stop and report; parts 1–3 and 5 do not depend on it.
+app open. If `integration_test` cannot do it, stop and report; the other parts do not depend on it.
 
-## 5. Working rule
+## 5. Before each push, never on GitHub
+
+- A tracked `pre-push` git hook runs the in-memory scenarios and refuses the push when one fails. It runs only
+  when the pushed commits touch what scenarios exercise (desktop app, the packages it uses, dependency files); a
+  documentation or phone-only push is not slowed down.
+- Scenarios carry the tag `scenario`. The GitHub workflow excludes that tag; the other tests still run there.
+  `test-all.bat` on a developer's machine includes them.
+- Git does not install tracked hooks by itself: `setup.bat` turns them on (`core.hooksPath`), and `CONTRIBUTING.md`
+  gives the one command to do it by hand.
+- The hook uses the Flutter pinned in `.flutter-version`, and says how to install it when it is missing.
+- It tests the files as they are on disk, and says so when they differ from what is pushed (uncommitted
+  changes, another branch).
+- Accepted consequence: GitHub cannot catch a broken scenario in someone else's pull request, or after
+  `git push --no-verify`. Run `test-all.bat` on the branch before merging. Agents never use `--no-verify`.
+
+## 6. Working rule
 
 Added to `CLAUDE.md` and `CONTRIBUTING.md`:
 
@@ -121,14 +137,15 @@ Also: `CLAUDE.md` lists the hang above as a gotcha, and `docs/12-done.md` gets i
 ## Order
 
 1. Driver and data, with the transaction window moved to it.
-2. The other flows, one commit each.
-3. Working rule.
-4. Trial on the real app, then the rest of part 4.
+2. Tag, GitHub exclusion and pre-push hook.
+3. The other flows, one commit each.
+4. Working rule.
+5. Trial on the real app, then the rest of part 4.
 
 ## Left to the builder
 
 Step names, the waiting limit, how the driver hides the two clocks, how files are split. Target: scenarios add at
-most about a minute to `test-all`; measure it, and report it if it is more.
+most about a minute to a push; measure it, and report it if it is more.
 
 ## Next, separate design
 
