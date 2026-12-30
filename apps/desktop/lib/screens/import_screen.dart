@@ -64,6 +64,7 @@ class ImportScreenState extends State<ImportScreen> {
     final results = [for (final f in paths) _FileResult(p.basename(f))];
     setState(() => _results.insertAll(0, results));
     var anyImported = false;
+    final latestBefore = await repo.latestTransactionDate();
     for (final (i, path) in paths.indexed) {
       final r = results[i];
       try {
@@ -107,9 +108,11 @@ class ImportScreenState extends State<ImportScreen> {
       }
       if (mounted) setState(() => r.done = true);
     }
-    // The current month usually has no statement yet: show the latest month with data.
+    // The current month usually has no statement yet: show the latest month with data, or the one just imported.
+    // Older or known statements leave the month being looked at.
     final latest = await repo.latestTransactionDate();
-    if (latest != null && latest.isBefore(state.month)) state.month = latest;
+    final newer = latest != null && (latestBefore == null || latest.isAfter(latestBefore));
+    if (latest != null && (newer || latest.isBefore(state.month))) state.month = latest;
     if (anyImported && mounted) await _offerPhone(phoneSync);
   }
 
