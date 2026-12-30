@@ -21,6 +21,27 @@ List<DayRange> cardRanges(Iterable<DateTime> closingDates) {
   ];
 }
 
+/// Days without a line allowed between the days covered so far and an export.
+const exportGapDays = 3;
+
+/// The days of statement files of one format, in the same order. An export
+/// (CSV…) only shows the days of its own lines: starting up to
+/// [exportGapDays] days after the days covered before it, it covers those too
+/// (nothing was bought then). A longer gap stays one: lines may be missing.
+List<DayRange> bridgeExports(List<({DayRange days, bool export})> files) => [
+  for (final f in files) f.export ? _bridged(f.days, [for (final o in files) o.days]) : f.days,
+];
+
+DayRange _bridged(DayRange days, List<DayRange> all) {
+  DateTime? before;
+  for (final (_, end) in all) {
+    if (end.isBefore(days.$1) && (before == null || end.isAfter(before))) before = end;
+  }
+  if (before == null) return days;
+  final from = before.add(const Duration(days: 1));
+  return days.$1.difference(from).inDays <= exportGapDays ? (from, days.$2) : days;
+}
+
 /// Coverage of one month by one statement type.
 class MonthCoverage {
   const MonthCoverage(this.coveredDays, this.daysInMonth, this.coveredUntil);

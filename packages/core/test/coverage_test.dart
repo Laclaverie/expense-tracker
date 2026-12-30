@@ -23,6 +23,29 @@ void main() {
     expect(monthCoverage(account, d(2026, 4)).full, isTrue);
   });
 
+  test('an export starting up to 3 days after the days before it covers them too', () {
+    final pdf = (d(2026, 8, 21), d(2026, 9, 20));
+    DateTime startOf(DateTime first) =>
+        bridgeExports([(days: pdf, export: false), (days: (first, d(2026, 10, 19)), export: true)]).last.$1;
+    expect(startOf(d(2026, 9, 21)), d(2026, 9, 21), reason: 'no gap');
+    expect(startOf(d(2026, 9, 24)), d(2026, 9, 21), reason: '3 days: nothing bought');
+    expect(startOf(d(2026, 9, 25)), d(2026, 9, 25), reason: '4 days: maybe missing');
+    expect(startOf(d(2026, 9, 10)), d(2026, 9, 10), reason: 'overlap');
+  });
+
+  test('bridging: exports of two cards, any order; never before a statement or a first export', () {
+    final ranges = bridgeExports([
+      (days: (d(2026, 9, 23), d(2026, 10, 19)), export: true),
+      (days: (d(2026, 9, 22), d(2026, 10, 18)), export: true),
+      (days: (d(2026, 8, 21), d(2026, 9, 20)), export: false),
+      (days: (d(2026, 10, 22), d(2026, 11, 20)), export: false),
+    ]);
+    expect(monthCoverage(ranges, d(2026, 9)).full, isTrue);
+    expect(monthCoverage(ranges, d(2026, 10)).coveredUntil, d(2026, 10, 19));
+    final alone = (d(2026, 9, 3), d(2026, 9, 30));
+    expect(bridgeExports([(days: alone, export: true)]), [alone]);
+  });
+
   test('averages use complete months only', () {
     expect(averageOverComplete([100, 0, 300, 50], [true, false, true, false]), 200);
     expect(averageOverComplete([100, 300], [false, false]), 200);

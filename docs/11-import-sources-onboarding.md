@@ -81,6 +81,7 @@ Two PDFs of the same statement: caught.
    them in Transactions"). Fail loud, never guess.
 5. Days outside every earlier period import normally.
 6. Coverage: a CSV covering part of a month marks only those days; the month is "covered" when its days are.
+   A CSV starting up to 3 days after the days already covered covers those too (no purchase then).
 
 Checked on real Desjardins files with `banks:compare` (counts only): the CSV uses the same dates as the PDFs
 (account, savings and card), so matching is exact, no ±1 day.
