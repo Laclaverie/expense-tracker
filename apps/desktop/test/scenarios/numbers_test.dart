@@ -34,6 +34,38 @@ void numbersScenarios() {
     expect(find.text(app.l.incomplete), findsNothing);
   });
 
+  // 2026-12-30: the three below.
+  scenario('the income of a month missing only its card statement is not called incomplete', (app) async {
+    await app.open(AppPage.dashboard);
+    app.showsText('Income in September 2026');
+    app.showsText('incomplete : Mastercard only until Sep 20');
+    expect(find.text(app.l.incomplete), findsNothing, reason: 'the account statement reaches Sep 30');
+  });
+
+  scenario('after an import, the app shows the month it brought', (app) async {
+    await app.open(AppPage.dashboard);
+    app.showsText('Income in September 2026');
+    await app.importFiles();
+    await app.open(AppPage.dashboard);
+    app.showsText('Income in October 2026');
+  });
+
+  scenario('importing nothing new keeps the month being looked at', (app) async {
+    await app.importFiles();
+    await app.open(AppPage.dashboard);
+    await app.showMonth(DateTime(2026, 7));
+    await app.importFiles();
+    await app.open(AppPage.dashboard);
+    app.showsText('Income in July 2026');
+  });
+
+  scenario('a day without purchases between a statement and the next export leaves no gap', (app) async {
+    await app.importFiles();
+    await app.open(AppPage.dashboard);
+    await app.showMonth(DateTime(2026, 9));
+    app.showsNoText(app.l.incomplete);
+  });
+
   scenario('Transactions lists every month; picking one narrows to it', (app) async {
     await app.open(AppPage.transactions);
     final all = (await app.savedLines()).where((v) => v.account.type != 'cash').length;

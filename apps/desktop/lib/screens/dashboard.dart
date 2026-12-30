@@ -1,7 +1,17 @@
 import 'dart:math';
 
+import 'package:banks/banks.dart' show statementFormat;
 import 'package:core/core.dart'
-    show DayRange, MonthBalance, appNow, chartGroups, otherSeries, savingsRate, seriesOf, uncategorizedSeries;
+    show
+        AccountType,
+        DayRange,
+        MonthBalance,
+        appNow,
+        chartGroups,
+        otherSeries,
+        savingsRate,
+        seriesOf,
+        uncategorizedSeries;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -233,9 +243,9 @@ class _Kpis extends StatelessWidget {
           _Tile(
             label: l.incomeIn(m),
             value: money(context, current?.$3 ?? 0, currency),
-            // Income of a month missing a statement is not 0, just not imported yet.
+            // Income of a month missing its account statement is not 0, just not imported yet.
             sub: rate == null
-                ? (status.complete ? null : l.incomplete)
+                ? (_incomeIncomplete(status) ? l.incomplete : null)
                 : l.savingsRateIs('${rate < 0 ? '−' : ''}${(rate.abs() * 100).round()} %'),
           ),
           balance,
@@ -244,6 +254,10 @@ class _Kpis extends StatelessWidget {
     );
   }
 }
+
+/// A statement that may hold income is missing: a card holds spending only.
+bool _incomeIncomplete(MonthStatus status) =>
+    status.gaps.any((g) => statementFormat(g.$1)?.accountType != AccountType.creditCard);
 
 class _Tile extends StatelessWidget {
   const _Tile({required this.label, required this.value, this.sub, this.gap = 0});

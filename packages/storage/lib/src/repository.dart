@@ -189,14 +189,14 @@ class ExpenseRepository {
 
   /// Days covered per statement format, whatever file type each statement
   /// came from (a card PDF chains from the previous closing date, a card CSV
-  /// covers its own dates).
+  /// covers its own dates and a short gap before them, [bridgeExports]).
   Map<String, List<DayRange>> _coverage(List<Statement> rows) {
     final days = statementDays(rows);
-    final byFormat = <String, List<DayRange>>{};
+    final byFormat = <String, List<({DayRange days, bool export})>>{};
     for (final st in rows) {
-      byFormat.putIfAbsent(st.format, () => []).add(days[st.id]!);
+      byFormat.putIfAbsent(st.format, () => []).add((days: days[st.id]!, export: st.fileType != 'pdf'));
     }
-    return byFormat;
+    return byFormat.map((format, files) => MapEntry(format, bridgeExports(files)));
   }
 
   /// Statement formats that listed lines of account [accountId].

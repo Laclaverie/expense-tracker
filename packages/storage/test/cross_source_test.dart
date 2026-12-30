@@ -139,5 +139,11 @@ void main() {
       (DateTime.utc(2026, 8, 21), DateTime.utc(2026, 9, 20)),
       (DateTime.utc(2026, 9, 5), DateTime.utc(2026, 9, 25)),
     ]);
+    // The next export starts two days after the last covered one: nothing was bought in between, no gap.
+    const next =
+        'Odyssee World Elite Mastercard **** 3026,"","",2026/09/28,00003,ACME INC                 MONTREAL     QC ,"","","","","",12.00,""\n';
+    await csv(next, 'card-next');
+    final after = await ExpenseRepository(db).watchCoverage(const Scope('desjardins', currency: 'CAD')).first;
+    expect(after['desjardins-card']!.last, (DateTime.utc(2026, 9, 26), DateTime.utc(2026, 9, 28)));
   });
 }
