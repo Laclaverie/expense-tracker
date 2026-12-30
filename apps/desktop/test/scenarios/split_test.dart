@@ -27,9 +27,6 @@ void splitScenarios() {
     await app.settle();
   }
 
-  bool canSave(AppDriver app) =>
-      app.tester.widget<FilledButton>(app.inWindow(find.widgetWithText(FilledButton, app.l.save))).enabled;
-
   Future<List<(String, int)>> parts(AppDriver app) async => [
     for (final s in (await app.saved(_shop, date: _day)).splits) (s.categoryId, s.amount),
   ];
@@ -38,7 +35,7 @@ void splitScenarios() {
     await openSplit(app);
     await enter(app, 0, '40.00');
     expect(app.tester.widget<TextField>(amount(app, 1)).controller!.text, '27.88');
-    expect(canSave(app), isFalse, reason: 'the second part has no category');
+    expect(app.canSave, isFalse, reason: 'the second part has no category');
     await app.press(app.l.chooseCategory);
     await app.chooseCategory('housing.supplies');
     app.showsCategory('housing.supplies');
@@ -55,9 +52,9 @@ void splitScenarios() {
     await app.press(app.l.chooseCategory);
     await app.chooseCategory('food.coffee');
     await enter(app, 2, '5.00');
-    expect(canSave(app), isFalse);
+    expect(app.canSave, isFalse);
     await enter(app, 1, '22.88');
-    expect(canSave(app), isTrue);
+    expect(app.canSave, isTrue);
     await app.cancel();
     expect(await parts(app), isEmpty);
   });
