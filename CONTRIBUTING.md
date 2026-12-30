@@ -47,9 +47,25 @@ page makes the masked copy (with the CSV facts and their notes) to send to whoev
 
 1. Fork or branch: `bank/<institution>` for a bank, `feat/…` / `fix/…` otherwise.
 2. Small commits, conventional messages: `feat(banks): parse MyBank savings statements`, `fix(desktop): …`.
-3. Double-click `test-all.bat` (formatting, analysis, every test). GitHub runs the same checks
+3. Write the test first. For the desktop app's behaviour that is a scenario (`apps/desktop/test/scenarios`):
+
+   ```dart
+   scenario('Cancel keeps the category', (app) async {
+     await app.open(AppPage.transactions);
+     await app.openTransaction('Simons', date: DateTime(2026, 9, 18));
+     await app.pickCategory('food.restaurants');
+     app.showsCategory('food.restaurants');
+     await app.cancel();
+     await app.savedCategory('Simons', 'shopping.clothing', date: DateTime(2026, 9, 18));
+   });
+   ```
+
+   Scenarios run on your machine before each push that touches what they exercise, and refuse it when one fails.
+   `setup.bat` turns that on; by hand: `git config core.hooksPath .githooks`. GitHub never runs them: before
+   merging someone else's branch, run `test-all.bat` on it.
+4. Double-click `test-all.bat` (formatting, analysis, every test). GitHub runs the same checks, without the scenarios
    (`.github/workflows/ci.yml`) on every pull request: it is merged only when they are green.
-4. Open a pull request; the template lists what reviewers check.
+5. Open a pull request; the template lists what reviewers check.
 
 ## Layout
 

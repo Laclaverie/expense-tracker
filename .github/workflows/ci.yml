@@ -8,6 +8,8 @@ name: checks
 # - a new push cancels the run still going for the same branch / pull request;
 # - pushes to main touching only documentation don't run it; pull requests always do, because main's ruleset
 #   requires this check (`test`) and a skipped run would leave the pull request blocked;
+# - the desktop scenarios (apps/desktop/test/scenarios) never run here: they run before each push, on the
+#   developer's machine (.githooks/pre-push);
 # - "Run workflow" (Actions tab) starts it by hand.
 on:
   push:
@@ -39,4 +41,4 @@ jobs:
 
       - name: Format, analyze, test
         shell: pwsh
-        run: ./tools/test-all.ps1
+        run: ./tools/test-all.ps1 -SkipScenarios

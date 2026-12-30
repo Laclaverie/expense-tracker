@@ -1,0 +1,3 @@
+# Scenarios: run before each push (tools/pre-push.ps1), never on GitHub.
+tags:
+  scenario:

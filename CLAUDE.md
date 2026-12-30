@@ -10,6 +10,17 @@ Don't accept an idea because the owner proposed it. If it's weak (speculative, t
 a decision already made, solves a problem nobody has yet), say so plainly with the reason and propose the simpler
 path. Agreeing is fine only when you've checked it holds up against the code and the project's real users.
 
+## Test first
+
+- Logic, parsers, migrations and UI behaviour: write the test first and see it fail. A UI bug starts with a
+  **scenario** that reproduces it (`apps/desktop/test/scenarios`, see `driver.dart`): commands on the whole app
+  (`openTransaction`, `pickCategory`, `cancel`), checking what the screen shows **and** what is stored.
+- A scenario that passes at once proves nothing yet: break the app code it protects, see it fail, restore it.
+- Looks only (spacing, colour): no scenario; smoke test and one look at the result. `ui-probe` is for judging how
+  something looks, not for finding regressions.
+- Scenarios run before each push (`.githooks/pre-push` → `tools/pre-push.ps1`), never on GitHub. Never push with
+  `--no-verify`.
+
 ## What this is
 
 Personal expense tracker: import bank statement PDFs, categorize fast, see statistics — almost no typing. Windows
@@ -93,7 +104,7 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
   (regenerated `app_localizations.dart` with old delegates → grey password field in French). Never hardcode a machine path
   in a tracked file. Dart pub **workspace** — `dart pub get` at the root.
 - Tests: `test-all.bat` / `tools\test-all.ps1` runs format check, `analyze --fatal-infos` and every test; CI
-  (`.github/workflows/ci.yml`) runs the same on pushes to `main` and pull requests (last commit only, older run cancelled, docs-only
+  (`.github/workflows/ci.yml`) runs the same without the desktop scenarios on pushes to `main` and pull requests (last commit only, older run cancelled, docs-only
   pushes to `main` skipped). `main` is protected (ruleset): changes go through a pull request whose `test` check
   passes, no force-push or deletion; the owner can bypass in an emergency. Work on a branch, open a PR. Desktop has a smoke test opening every
   page and Statistics tab on the fixtures (`test/screens_smoke_test.dart`, real Segoe UI font loaded) and unit
@@ -124,6 +135,10 @@ registered in `packages/banks`. Adding a bank: follow `docs/10-adding-a-bank.md`
 
 ## Gotchas learned the hard way
 
+- A widget test on the whole app must remove the app and let it settle **before** closing the database, or it hangs
+  with no message, whatever `--timeout` says (`MemoryHost.stop`). A stopped hung run leaves `flutter_tester`
+  processes holding `sqlite3mc.dll`: the next run then fails to delete it.
+- Give `expectLater` a closure (`() => app.press(…)`) when the step is expected to fail, not the running step.
 - Material lives in the `material_ui` package since Flutter 3.50: import `package:material_ui/material_ui.dart`,
   never the deprecated `package:flutter/material.dart` (analyze fails). Localization delegates:
   `AppLocalizations.localizationsDelegates` (material_ui's `GlobalMaterialLocalizations.delegates`), not

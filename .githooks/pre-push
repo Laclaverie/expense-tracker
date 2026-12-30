@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the desktop scenarios before a push (tools/pre-push.ps1). Turned on by setup.bat, or by hand:
+#   git config core.hooksPath .githooks
+exec powershell -NoProfile -ExecutionPolicy Bypass -File "$(git rev-parse --show-toplevel)/tools/pre-push.ps1"
