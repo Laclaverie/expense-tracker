@@ -19,6 +19,11 @@ String gapText(BuildContext context, (String, MonthCoverage) gap) {
   return cov.coveredUntil == null ? l.gapPartial(label) : l.gapUntil(label, shortDate(context, cov.coveredUntil!));
 }
 
+/// Every statement that may hold income is there: a month missing only a
+/// card statement (spending) still has its whole income.
+bool incomeKnown(MonthStatus status) =>
+    status.gaps.every((g) => statementFormat(g.$1)?.accountType == AccountType.creditCard);
+
 String monthsText(BuildContext context, DateTime first, DateTime last) {
   final f = DateFormat.yMMM(lang(context));
   return first == last ? f.format(first) : '${f.format(first)} – ${f.format(last)}';
