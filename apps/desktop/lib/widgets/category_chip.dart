@@ -8,12 +8,14 @@ import 'category_picker.dart';
 import 'split_editor.dart';
 
 /// Shows a transaction's category; tap to change it (offering to remember it
-/// for the merchant).
+/// for the merchant). The change is saved at once, unless [onPressed] replaces
+/// it (a window with its own Save button).
 class CategoryChip extends StatelessWidget {
-  const CategoryChip(this.view, {super.key, this.rememberByDefault = false});
+  const CategoryChip(this.view, {super.key, this.rememberByDefault = false, this.onPressed});
 
   final TxnView view;
   final bool rememberByDefault;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class CategoryChip extends StatelessWidget {
         ),
         label: Text(AppLocalizations.of(context).splitLabel(view.splits.length)),
         tooltip: view.splits.map((s) => index.name(context, s.categoryId)).join(' · '),
-        onPressed: () => showSplitEditor(context, view),
+        onPressed: onPressed ?? () => showSplitEditor(context, view),
       );
     }
     final id = view.txn.categoryId;
@@ -44,7 +46,7 @@ class CategoryChip extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: suggestedOnly ? const TextStyle(fontStyle: FontStyle.italic) : null,
       ),
-      onPressed: () => changeCategory(context, view, rememberByDefault: rememberByDefault),
+      onPressed: onPressed ?? () => changeCategory(context, view, rememberByDefault: rememberByDefault),
     );
   }
 }

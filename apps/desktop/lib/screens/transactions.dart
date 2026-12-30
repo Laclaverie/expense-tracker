@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:banks/banks.dart' show bankFor;
 import 'package:core/core.dart' show TransactionKind, groupOf;
+import 'package:drift/drift.dart' show Value;
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,7 @@ import '../export.dart';
 import '../l10n/app_localizations.dart';
 import '../style.dart';
 import '../widgets/category_chip.dart';
+import '../widgets/category_picker.dart';
 import '../widgets/keyed_stream.dart';
 import '../widgets/split_editor.dart';
 
@@ -307,14 +309,78 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Everything known about a transaction; edit kind and note.
-Future<void> showTransactionDetails(BuildContext context, TxnView v) => showDialog(
-  context: context,
-  builder: (context) {
+/// Everything known about a transaction; edit its type, category and note.
+/// Choices show at once; only Save writes them, Cancel drops them.
+Future<void> showTransactionDetails(BuildContext context, TxnView v) =>
+    showDialog(context: context, builder: (_) => _TransactionDetails(v));
+
+class _TransactionDetails extends StatefulWidget {
+  const _TransactionDetails(this.view);
+
+  final TxnView view;
+
+  @override
+  State<_TransactionDetails> createState() => _TransactionDetailsState();
+}
+
+class _TransactionDetailsState extends State<_TransactionDetails> {
+  late final _note = TextEditingController(text: widget.view.txn.note);
+  late TransactionKind _kind = TransactionKind.values.byName(widget.view.txn.kind);
+
+  /// Category chosen here, not saved yet.
+  PickedCategory? _picked;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  /// The transaction with the category chosen here.
+  TxnView get _view {
+    final v = widget.view, picked = _picked;
+    if (picked == null) return v;
+    final txn = v.txn.copyWith(categoryId: Value(picked.categoryId), needsReview: false);
+    return TxnView(txn, v.account, v.merchant, v.splits);
+  }
+
+  Future<void> _pickCategory() async {
+    final picked = await pickCategory(
+      context,
+      current: _view.txn.categoryId,
+      merchantName: widget.view.merchant?.name,
+      rememberByDefault: _picked?.remember ?? false,
+    );
+    if (picked != null && mounted) setState(() => _picked = picked);
+  }
+
+  /// The split editor (with its own Save) takes this window's place.
+  void _split() {
+    final view = _view;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    showSplitEditor(navigator.context, view);
+  }
+
+  Future<void> _save() async {
     final l = AppLocalizations.of(context);
     final repo = context.read<ExpenseRepository>();
+    final messenger = ScaffoldMessenger.of(context);
+    final t = widget.view.txn, picked = _picked, kind = _kind;
+    final note = _note.text.trim().isEmpty ? null : _note.text.trim();
+    Navigator.pop(context);
+    if (kind.name != t.kind) await repo.setKind(t.id, kind);
+    if (note != t.note) await repo.setNote(t.id, note);
+    if (picked == null) return;
+    final count = await repo.setCategory(t.id, picked.categoryId, rememberForMerchant: picked.remember);
+    if (count > 1) messenger.showSnackBar(SnackBar(content: Text(l.updatedCount(count))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final v = _view;
     final t = v.txn;
-    final note = TextEditingController(text: t.note);
     Widget field(String label, String? value) => value == null
         ? const SizedBox.shrink()
         : Padding(
@@ -352,11 +418,8 @@ Future<void> showTransactionDetails(BuildContext context, TxnView v) => showDial
               children: [
                 SizedBox(width: 150, child: Text(l.kind, style: Theme.of(context).textTheme.labelMedium)),
                 DropdownButton<TransactionKind>(
-                  value: TransactionKind.values.byName(t.kind),
-                  onChanged: (k) {
-                    if (k != null) repo.setKind(t.id, k);
-                    Navigator.pop(context);
-                  },
+                  value: _kind,
+                  onChanged: (k) => setState(() => _kind = k ?? _kind),
                   items: [
                     for (final k in TransactionKind.values)
                       DropdownMenuItem(value: k, child: Text(kindLabel(l, k.name))),
@@ -367,22 +430,15 @@ Future<void> showTransactionDetails(BuildContext context, TxnView v) => showDial
             Row(
               children: [
                 SizedBox(width: 150, child: Text(l.colCategory, style: Theme.of(context).textTheme.labelMedium)),
-                CategoryChip(v),
+                CategoryChip(v, onPressed: v.isSplit ? _split : _pickCategory),
                 const SizedBox(width: 8),
-                if (TransactionKind.values.byName(t.kind).countsAsSpending)
-                  TextButton.icon(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      showSplitEditor(context, v);
-                    },
-                    icon: const Icon(Icons.call_split),
-                    label: Text(l.split),
-                  ),
+                if (_kind.countsAsSpending)
+                  TextButton.icon(onPressed: _split, icon: const Icon(Icons.call_split), label: Text(l.split)),
               ],
             ),
             const SizedBox(height: 8),
             TextField(
-              controller: note,
+              controller: _note,
               decoration: InputDecoration(labelText: l.note),
             ),
           ],
@@ -390,14 +446,8 @@ Future<void> showTransactionDetails(BuildContext context, TxnView v) => showDial
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
-        FilledButton(
-          onPressed: () {
-            repo.setNote(t.id, note.text.trim().isEmpty ? null : note.text.trim());
-            Navigator.pop(context);
-          },
-          child: Text(l.save),
-        ),
+        FilledButton(onPressed: _save, child: Text(l.save)),
       ],
     );
-  },
-);
+  }
+}
