@@ -2,7 +2,10 @@
 # desktop and phone apps. Used by test-all.bat (double-click) and by GitHub Actions (.github/workflows/ci.yml).
 # Exit code 0 = everything passed.
 #
-# Usage: powershell -ExecutionPolicy Bypass -File tools\test-all.ps1
+# Usage: powershell -ExecutionPolicy Bypass -File tools\test-all.ps1 [-SkipScenarios]
+#   -SkipScenarios  leaves out the desktop scenarios: GitHub Actions passes it, they run before each push instead
+#                   (tools\pre-push.ps1).
+param([switch]$SkipScenarios)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $failed = @()
@@ -25,7 +28,9 @@ foreach ($package in 'core', 'pdf_words', 'banks', 'storage', 'demo', 'sync') {
   Check "$package test" "packages/$package" { dart test }
 }
 Check 'desktop analyze' 'apps/desktop' { flutter analyze --fatal-infos }
-Check 'desktop test' 'apps/desktop' { flutter test }
+Check 'desktop test' 'apps/desktop' {
+  if ($SkipScenarios) { flutter test --exclude-tags scenario } else { flutter test }
+}
 Check 'mobile analyze' 'apps/mobile' { flutter analyze --fatal-infos }
 Check 'mobile test' 'apps/mobile' { flutter test }
 

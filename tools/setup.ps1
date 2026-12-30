@@ -10,6 +10,8 @@
 #      platform 35, build-tools 35.0.0, licenses accepted, `flutter config --android-sdk`. The NDK is fetched
 #      by Gradle on the first build.
 #
+# In a git clone, also turns on the check before each push (.githooks\pre-push: the desktop scenarios).
+#
 # Usage: setup.bat (double-click), or
 #   powershell -ExecutionPolicy Bypass -File tools\setup.ps1 [-DryRun]
 #   -DryRun  only says what is missing and what would be installed.
@@ -201,6 +203,18 @@ if ($Android) {
     # Pointing Flutter at the SDK is idempotent. Flutter may not be on PATH yet: use the copy step 4 installed.
     $flutterCmd = if (Has flutter) { 'flutter' } else { Join-Path $flutterBin 'flutter.bat' }
     if (Has $flutterCmd) { & $flutterCmd config --android-sdk $sdkDir | Out-Null }
+  }
+}
+
+# Check before each push ----------------------------------------------------------------------------
+# Someone's own hooks folder is left alone.
+if ((Has git) -and (Test-Path (Join-Path $root '.git'))) {
+  $hooks = & git -C $root config --get core.hooksPath
+  if (-not $hooks) {
+    $missing += 'pre-push check'
+    if (-not $DryRun) { & git -C $root config core.hooksPath .githooks }
+  } elseif ($hooks -ne '.githooks') {
+    Write-Host "Git hooks: $hooks (pre-push check not turned on)"
   }
 }
 
