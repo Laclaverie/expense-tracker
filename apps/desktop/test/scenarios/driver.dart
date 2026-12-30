@@ -126,7 +126,8 @@ class AppDriver {
     return f;
   }
 
-  Future<void> _tap(Finder f, String what) async {
+  /// Presses the only control [f] matches; [what] names it in a failure.
+  Future<void> tap(Finder f, String what) async {
     final one = await _only(f, what);
     final button = find.ancestor(of: one, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
     if (button.evaluate().isNotEmpty && !tester.widget<ButtonStyleButton>(button.first).enabled) {
@@ -150,7 +151,7 @@ class AppDriver {
       AppPage.accounts => l.navAccounts,
       AppPage.categories => l.navCategories,
     };
-    await _tap(find.descendant(of: find.byType(NavigationRail), matching: find.text(label)), 'page "$label"');
+    await tap(find.descendant(of: find.byType(NavigationRail), matching: find.text(label)), 'page "$label"');
   }
 
   /// The line of [merchant] (on [date]) in the list on screen.
@@ -167,15 +168,24 @@ class AppDriver {
   Future<void> openTransaction(String merchant, {DateTime? date}) async {
     await tester.enterText(find.widgetWithText(TextField, l.search), merchant);
     await settle();
-    await _tap(line(merchant, date: date), 'line "$merchant"${date == null ? '' : ' on $date'}');
+    await tap(line(merchant, date: date), 'line "$merchant"${date == null ? '' : ' on $date'}');
     windowOpen(true);
   }
 
   /// Presses the button, chip or item called [label], in the top window when one is open.
-  Future<void> press(String label) => _tap(here(find.text(label)), '"$label"');
+  Future<void> press(String label) => tap(here(find.text(label)), '"$label"');
 
   /// Presses the icon button whose tooltip is [tooltip].
-  Future<void> pressIcon(String tooltip) => _tap(here(find.byTooltip(tooltip)), 'button "$tooltip"');
+  Future<void> pressIcon(String tooltip) => tap(here(find.byTooltip(tooltip)), 'button "$tooltip"');
+
+  /// Scrolls the page down until [f] is built and in sight.
+  Future<void> scrollTo(Finder f, String what) async {
+    final list = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable));
+    if (f.evaluate().isEmpty) await tester.scrollUntilVisible(f, 300, scrollable: list.first, maxScrolls: 60);
+    await _only(f, what);
+    await tester.ensureVisible(f);
+    await settle();
+  }
 
   Future<void> save() => press(l.save);
 
@@ -195,27 +205,37 @@ class AppDriver {
   Future<void> chooseCategory(String id, {bool remember = false}) async {
     expect(find.text(l.chooseCategory), findsWidgets, reason: 'the category picker is open');
     final name = categoryName(id);
-    if (remember) await _tap(inWindow(find.byType(CheckboxListTile)), '"always use this category"');
+    if (remember) await tap(inWindow(find.byType(CheckboxListTile)), '"always use this category"');
     await type(l.categorySearchHint, name);
     bool named(Widget label) => switch (label) {
       Text(:final data?) => data == name,
       Text(textSpan: TextSpan(:final text)) => text == name,
       _ => false,
     };
-    await _tap(inWindow(find.byWidgetPredicate((w) => w is ChoiceChip && named(w.label))), 'category "$name"');
+    await tap(inWindow(find.byWidgetPredicate((w) => w is ChoiceChip && named(w.label))), 'category "$name"');
   }
 
   /// Changes the category of the open transaction window.
   Future<void> pickCategory(String id, {bool remember = false}) async {
-    await _tap(inWindow(find.byType(CategoryChip)), 'category of the window');
+    await tap(inWindow(find.byType(CategoryChip)), 'category of the window');
     await chooseCategory(id, remember: remember);
   }
 
   Future<void> pickKind(TransactionKind kind) async {
-    await _tap(inWindow(find.byType(DropdownButton<TransactionKind>)), 'type of the window');
+    await tap(inWindow(find.byType(DropdownButton<TransactionKind>)), 'type of the window');
     // The closed list keeps its own copy of the item under the open one.
     await tester.tap(find.text(kindLabel(l, kind.name)).last);
     await settle();
+  }
+
+  /// Moves the top bar to [month].
+  Future<void> showMonth(DateTime month) async {
+    final state = _context.read<AppState>();
+    int away() => (month.year - state.month.year) * 12 + month.month - state.month.month;
+    for (var i = 0; i < 36 && away() != 0; i++) {
+      await tap(find.byIcon(away() < 0 ? Icons.chevron_left : Icons.chevron_right), 'month arrow');
+    }
+    expect(away(), 0, reason: 'the top bar shows $month');
   }
 
   /// Drops [paths] (the held-back card exports by default) on the Import page.
@@ -267,4 +287,9 @@ class AppDriver {
 
   Future<void> savedCategory(String merchant, String id, {DateTime? date}) async =>
       expect((await saved(merchant, date: date)).txn.categoryId, id, reason: 'stored category of $merchant');
+
+  Future<Merchant> savedMerchant(String name) async {
+    await settle();
+    return (await outside(() => host.db.select(host.db.merchants).get())).singleWhere((m) => m.name == name);
+  }
 }
