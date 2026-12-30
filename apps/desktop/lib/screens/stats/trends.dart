@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:storage/storage.dart';
 
+import '../../coverage_view.dart';
 import '../../l10n/app_localizations.dart';
 import '../../style.dart';
 import '../../widgets/keyed_stream.dart';
@@ -97,7 +98,7 @@ class TrendsTab extends StatelessWidget {
                 legend: [(l.legendSpending, chartBlue), (l.legendIncome, chartAqua)],
                 child: _IncomeSpending(
                   months: d.months,
-                  complete: d.complete,
+                  statuses: d.statuses,
                   totals: totals ?? const [],
                   currency: d.currency,
                 ),
@@ -386,13 +387,13 @@ class _StackedBars extends StatelessWidget {
 }
 
 /// Income and spending per month: two lines on the same money axis. The
-/// income line skips incomplete months: a missing account statement is not
-/// a month without pay.
+/// income line skips months missing an account statement: they are not months
+/// without pay. A missing card statement changes nothing to it.
 class _IncomeSpending extends StatelessWidget {
-  const _IncomeSpending({required this.months, required this.complete, required this.totals, required this.currency});
+  const _IncomeSpending({required this.months, required this.statuses, required this.totals, required this.currency});
 
   final List<DateTime> months;
-  final List<bool> complete;
+  final List<MonthStatus> statuses;
   final List<(String, int, int)> totals;
   final String currency;
 
@@ -402,9 +403,9 @@ class _IncomeSpending extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final byMonth = {for (final t in totals) t.$1: t};
     String ym(DateTime m) => '${m.year}-${m.month.toString().padLeft(2, '0')}';
-    List<FlSpot> spots(int Function((String, int, int)) pick, {bool skipIncomplete = false}) => [
+    List<FlSpot> spots(int Function((String, int, int)) pick, {bool skipUnknown = false}) => [
       for (final (i, m) in months.indexed)
-        if (skipIncomplete && !complete[i])
+        if (skipUnknown && !incomeKnown(statuses[i]))
           FlSpot.nullSpot
         else
           FlSpot(i.toDouble(), (byMonth[ym(m)] == null ? 0 : pick(byMonth[ym(m)]!)) / 100),
@@ -423,10 +424,7 @@ class _IncomeSpending extends StatelessWidget {
     return LineChart(
       LineChartData(
         minY: 0,
-        lineBarsData: [
-          series(spots((t) => t.$2), chartBlue),
-          series(spots((t) => t.$3, skipIncomplete: true), chartAqua),
-        ],
+        lineBarsData: [series(spots((t) => t.$2), chartBlue), series(spots((t) => t.$3, skipUnknown: true), chartAqua)],
         gridData: FlGridData(
           drawVerticalLine: false,
           getDrawingHorizontalLine: (_) => FlLine(color: scheme.outlineVariant, strokeWidth: 0.5),
@@ -444,6 +442,8 @@ class _IncomeSpending extends StatelessWidget {
             getTooltipItems: (spots) {
               final (income, spending) = incomeSpending(months, totals);
               String rate(int i) {
+                // Part of the spending is missing: the month would look thrifty.
+                if (!statuses[i].complete) return '';
                 final r = savingsRate([income[i]], [spending[i]], const [true]);
                 return r == null ? '' : '\n${l.savingsRate}  ${percentRate(r)}';
               }
@@ -452,7 +452,7 @@ class _IncomeSpending extends StatelessWidget {
                 for (final s in spots)
                   LineTooltipItem(
                     '${s.barIndex == 0 ? '${monthLabel(context, months[s.x.toInt()])}'
-                              '${complete[s.x.toInt()] ? '' : ' (${l.incomplete})'}\n' : ''}'
+                              '${statuses[s.x.toInt()].complete ? '' : ' (${l.incomplete})'}\n' : ''}'
                     '${s.barIndex == 0 ? l.legendSpending : l.legendIncome}  ${money(context, (s.y * 100).round(), currency)}'
                     '${s.barIndex == 1 ? rate(s.x.toInt()) : ''}',
                     TextStyle(color: scheme.onInverseSurface),

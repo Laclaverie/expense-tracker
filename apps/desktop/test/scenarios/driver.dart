@@ -264,6 +264,9 @@ class AppDriver {
   void showsCategory(String id) =>
       expect(inWindow(find.text(categoryName(id))), findsOneWidget, reason: 'the window shows $id');
 
+  /// Whether the Save button of the top window can be pressed.
+  bool get canSave => tester.widget<FilledButton>(inWindow(find.widgetWithText(FilledButton, l.save))).enabled;
+
   // -------------------------------------------------------------------- stored
 
   /// The stored line of [merchant] (on [date]), once pending writes are done.

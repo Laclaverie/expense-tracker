@@ -2,6 +2,8 @@
 @TestOn('windows')
 library;
 
+import 'package:expense_desktop/screens/stats/charts.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +42,29 @@ void numbersScenarios() {
     app.showsText('Income in September 2026');
     app.showsText('incomplete : Mastercard only until Sep 20');
     expect(find.text(app.l.incomplete), findsNothing, reason: 'the account statement reaches Sep 30');
+  });
+
+  scenario('Trends draws the income of a month missing only its card statement', (app) async {
+    await app.open(AppPage.statistics);
+    await app.press(app.l.tabTrends);
+    final title = find.text(app.l.chartIncomeSpending);
+    await app.scrollTo(title, 'income and spending chart');
+    final card = find.ancestor(of: title, matching: find.byType(ChartCard));
+    final chart = app.tester.widget<LineChart>(find.descendant(of: card, matching: find.byType(LineChart))).data;
+    final income = chart.lineBarsData[1].spots;
+    // The last month is September 2026: card only until Sep 20, account complete. June has no account statement.
+    final september = income.length - 1;
+    expect(income[september].isNull(), isFalse, reason: 'September');
+    expect(income[september].y, greaterThan(4000), reason: 'two pays');
+    expect(income[september - 3].isNull(), isTrue, reason: 'June');
+
+    // No savings rate for September: part of its spending is missing.
+    String tooltip(int month) => chart.lineTouchData.touchTooltipData
+        .getTooltipItems([for (final (i, bar) in chart.lineBarsData.indexed) LineBarSpot(bar, i, bar.spots[month])])
+        .map((t) => t!.text)
+        .join();
+    expect(tooltip(september), allOf(contains('September 2026 (incomplete)'), isNot(contains(app.l.savingsRate))));
+    expect(tooltip(september - 1), contains(app.l.savingsRate));
   });
 
   scenario('after an import, the app shows the month it brought', (app) async {
